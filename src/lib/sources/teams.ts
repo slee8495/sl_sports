@@ -1,6 +1,5 @@
 /**
- * 팀 표 — 응원하는 열다섯(LA 다섯, 대학 일곱, 런던 하나, 한국 둘)과, 응원하지 않지만
- * 챙겨 보는 LA 프로팀 다섯(Los Angeles 2). **여기가 유일한 표다.**
+ * 팀 표 — 응원하는 열다섯(LA 다섯, 대학 일곱, 런던 하나, 한국 둘). **여기가 유일한 표다.**
  *
  * 팀을 더하거나 빼는 일이 여기 한 줄을 고치는 일이어야 한다 — 주소를 여러 곳에 흩어 놓으면
  * 언젠가 한쪽만 고쳐지고, 화면에는 있는데 안 가져와지는 팀이 생긴다.
@@ -81,16 +80,14 @@ export type Source = EspnSource | SchoolSource | NaverSource;
 /**
  * 첫 화면의 갈림길. 도시를 고르면 그 도시의 서가가 나온다.
  *
- * Los Angeles 1 은 응원하는 LA 프로팀, Los Angeles 2 는 응원하지 않는 LA 권 프로팀이다.
  * 대학은 지역을 가리지 않고 Colleges 한 곳에 모은다. 같은 학교도 종목마다 따로 한 칸이다(하버드는 풋볼·농구·야구 세 칸).
  * "Korea" 는 도시가 아니라 나라지만 LG(서울)와 수원을 한 칸에 둔다.
  * 이름은 줄이지 않는다 — "LA" 가 아니라 "Los Angeles".
  */
-export type CityKey = "la" | "la2" | "colleges" | "london" | "korea";
+export type CityKey = "la" | "colleges" | "london" | "korea";
 
 export const CITIES: { key: CityKey; name: string }[] = [
-  { key: "la", name: "Los Angeles 1" },
-  { key: "la2", name: "Los Angeles 2" },
+  { key: "la", name: "Los Angeles" },
   { key: "colleges", name: "Colleges" },
   { key: "london", name: "London" },
   { key: "korea", name: "Korea" },
@@ -437,91 +434,6 @@ export const TEAMS: Team[] = [
       standingsLevel: 3,
     },
     tagline: "Go Crimson",
-  },
-  {
-    slug: "chargers",
-    name: "Los Angeles Chargers",
-    shortName: "Chargers",
-    nickname: "Bolts",
-    league: "NFL",
-    level: "pro",
-    sport: "Football",
-    shelf: "Pro",
-    city: "la2",
-    colors: { primary: "#0080C6", secondary: "#FFC20E", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
-    homeVenue: "SoFi Stadium",
-    ticketsUrl: "https://www.chargers.com/tickets/",
-    source: { kind: "espn", path: "football/nfl", teamId: "24", standingsLevel: 3 },
-    tagline: "Bolt Up",
-  },
-  {
-    slug: "dodgers",
-    name: "Los Angeles Dodgers",
-    shortName: "Dodgers",
-    nickname: "Blue Crew",
-    league: "MLB",
-    level: "pro",
-    sport: "Baseball",
-    shelf: "Pro",
-    city: "la2",
-    colors: { primary: "#005A9C", secondary: "#EF3E42", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/mlb/500/lad.png",
-    homeVenue: "Dodger Stadium",
-    ticketsUrl: "https://www.mlb.com/dodgers/tickets",
-    source: { kind: "espn", path: "baseball/mlb", teamId: "19", standingsLevel: 3 },
-    tagline: "Bleed Dodger Blue",
-  },
-  {
-    slug: "lakers",
-    name: "Los Angeles Lakers",
-    shortName: "Lakers",
-    nickname: "Lake Show",
-    league: "NBA",
-    level: "pro",
-    sport: "Basketball",
-    shelf: "Pro",
-    city: "la2",
-    colors: { primary: "#552583", secondary: "#FDB927", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/nba/500/lal.png",
-    homeVenue: "Crypto.com Arena",
-    ticketsUrl: "https://www.nba.com/lakers/tickets",
-    source: { kind: "espn", path: "basketball/nba", teamId: "13", standingsLevel: 3 },
-    tagline: "Lake Show",
-  },
-  {
-    slug: "kings",
-    name: "Los Angeles Kings",
-    shortName: "Kings",
-    nickname: "Kings",
-    league: "NHL",
-    level: "pro",
-    sport: "Hockey",
-    shelf: "Pro",
-    city: "la2",
-    colors: { primary: "#111111", secondary: "#A2AAAD", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/nhl/500/la.png",
-    homeVenue: "Crypto.com Arena",
-    ticketsUrl: "https://www.nhl.com/kings/tickets",
-    source: { kind: "espn", path: "hockey/nhl", teamId: "8", standingsLevel: 3 },
-    tagline: "Go Kings Go",
-  },
-  {
-    slug: "galaxy",
-    name: "LA Galaxy",
-    shortName: "Galaxy",
-    nickname: "Galaxy",
-    league: "MLS",
-    level: "pro",
-    sport: "Soccer",
-    shelf: "Pro",
-    city: "la2",
-    colors: { primary: "#00245D", secondary: "#FFD200", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/187.png",
-    homeVenue: "Dignity Health Sports Park",
-    ticketsUrl: "https://www.lagalaxy.com/tickets/",
-    source: { kind: "espn", path: "soccer/usa.1", teamId: "187", standingsLevel: 2 },
-    tagline: "Go Galaxy",
   },
 ];
 

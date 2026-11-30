@@ -1,13 +1,13 @@
 # SL Sports
 
-내가 응원하는 팀과 챙겨 보는 LA 프로팀, 스무 팀을 한 화면에. 첫 화면에서 **Los Angeles 1**·**Los Angeles 2**·**Colleges**·**London**·**Korea** 중 하나를 고르면 그 도시의
+내가 응원하는 열다섯 팀을 한 화면에. 첫 화면에서 **Los Angeles**·**Colleges**·**London**·**Korea** 중 하나를 고르면 그 도시의
 팀 로고가 꽂힌 **서가**가 나오고, 표지를 고르면 그 팀의 다음 경기·일정·로스터·순위표·부상자·
 뉴스가 나온다.
 
 골수팬용이다. 입문자에게 종목을 설명하지 않는다 — 다음 홈경기가 언제인지, 누가 다쳤는지,
 지금 몇 위인지를 **빨리** 보여 주는 것이 전부다.
 
-**Los Angeles 1** (응원하는 LA 프로팀)
+**Los Angeles**
 
 | 팀 | 리그 | 출처 |
 | --- | --- | --- |
@@ -16,16 +16,6 @@
 | LA Clippers | NBA | ESPN |
 | Anaheim Ducks | NHL | ESPN |
 | Los Angeles FC | MLS | ESPN |
-
-**Los Angeles 2** (응원하지 않는 LA 권 프로팀)
-
-| 팀 | 리그 | 출처 |
-| --- | --- | --- |
-| Los Angeles Chargers | NFL | ESPN |
-| Los Angeles Dodgers | MLB | ESPN |
-| Los Angeles Lakers | NBA | ESPN |
-| Los Angeles Kings | NHL | ESPN |
-| LA Galaxy | MLS | ESPN |
 
 **Colleges**
 
@@ -92,7 +82,7 @@ src/lib/sources/
   index.ts     화면이 부르는 창구. 어느 출처인지는 여기서 갈리고 여기서 끝난다.
   split.ts     일정을 다음 경기·다음 홈경기·최근 경기로 가르는 셈(바깥을 안 부른다)
 src/app/
-  page.tsx           도시 고르기 (Los Angeles 1 · Los Angeles 2 · Colleges · London · Korea)
+  page.tsx           도시 고르기 (Los Angeles · Colleges · London · Korea)
   [city]/            도시 서가
   team/[slug]/       팀 화면 (Now · Schedule · Roster · Standings · News)
 ```
