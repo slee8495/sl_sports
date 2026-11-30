@@ -1,5 +1,5 @@
 /**
- * 팀 표 — 응원하는 열여덟(LA 다섯, 대학 열, 런던 하나, 한국 둘)과, 응원하지 않지만
+ * 팀 표 — 응원하는 열다섯(LA 다섯, 대학 일곱, 런던 하나, 한국 둘)과, 응원하지 않지만
  * 챙겨 보는 LA 프로팀 다섯(Los Angeles 2). **여기가 유일한 표다.**
  *
  * 팀을 더하거나 빼는 일이 여기 한 줄을 고치는 일이어야 한다 — 주소를 여러 곳에 흩어 놓으면
@@ -82,7 +82,7 @@ export type Source = EspnSource | SchoolSource | NaverSource;
  * 첫 화면의 갈림길. 도시를 고르면 그 도시의 서가가 나온다.
  *
  * Los Angeles 1 은 응원하는 LA 프로팀, Los Angeles 2 는 응원하지 않는 LA 권 프로팀이다.
- * 대학은 지역을 가리지 않고 Colleges 한 곳에 모은다. 스탠포드·하버드·듀크는 풋볼과 농구가 따로 한 칸씩이다.
+ * 대학은 지역을 가리지 않고 Colleges 한 곳에 모은다. 같은 학교도 종목마다 따로 한 칸이다(하버드는 풋볼·농구·야구 세 칸).
  * "Korea" 는 도시가 아니라 나라지만 LG(서울)와 수원을 한 칸에 둔다.
  * 이름은 줄이지 않는다 — "LA" 가 아니라 "Los Angeles".
  */
@@ -368,67 +368,6 @@ export const TEAMS: Team[] = [
       standingsLevel: 3,
     },
     tagline: "Zot Zot Zot",
-  },
-  {
-    slug: "stanford",
-    name: "Stanford Cardinal",
-    shortName: "Stanford",
-    nickname: "Cardinal",
-    league: "Football · ACC",
-    level: "college",
-    sport: "Football",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#8C1515", secondary: "#4D4F53", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/24.png",
-    homeVenue: "Stanford Stadium",
-    ticketsUrl: "https://gostanford.com/tickets",
-    source: { kind: "espn", path: "football/college-football", teamId: "24", standingsLevel: 2 },
-    tagline: "Fear the Tree",
-  },
-  {
-    slug: "stanford-basketball",
-    name: "Stanford Cardinal",
-    shortName: "Stanford",
-    nickname: "Cardinal",
-    league: "Basketball · ACC",
-    level: "college",
-    sport: "Basketball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#8C1515", secondary: "#4D4F53", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/24.png",
-    homeVenue: "Maples Pavilion",
-    ticketsUrl: "https://gostanford.com/tickets",
-    source: {
-      kind: "espn",
-      path: "basketball/mens-college-basketball",
-      teamId: "24",
-      standingsLevel: 2,
-    },
-    tagline: "Fear the Tree",
-  },
-  {
-    slug: "stanford-baseball",
-    name: "Stanford Cardinal",
-    shortName: "Stanford",
-    nickname: "Cardinal",
-    league: "Baseball · ACC",
-    level: "college",
-    sport: "Baseball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#8C1515", secondary: "#4D4F53", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/24.png",
-    homeVenue: "Klein Field at Sunken Diamond",
-    ticketsUrl: "https://gostanford.com/tickets",
-    source: {
-      kind: "espn",
-      path: "baseball/college-baseball",
-      teamId: "64",
-      standingsLevel: 3,
-    },
-    tagline: "Fear the Tree",
   },
   {
     slug: "harvard",
