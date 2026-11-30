@@ -12,7 +12,7 @@
 | 팀 | 리그 | 출처 |
 | --- | --- | --- |
 | Los Angeles Rams | NFL | ESPN |
-| Los Angeles Dodgers | MLB | ESPN |
+| Los Angeles Angels | MLB | ESPN |
 | LA Clippers | NBA | ESPN |
 | Anaheim Ducks | NHL | ESPN |
 | Los Angeles FC | MLS | ESPN |
@@ -22,7 +22,7 @@
 | 팀 | 리그 | 출처 |
 | --- | --- | --- |
 | Los Angeles Chargers | NFL | ESPN |
-| Los Angeles Angels | MLB | ESPN |
+| Los Angeles Dodgers | MLB | ESPN |
 | Los Angeles Lakers | NBA | ESPN |
 | Los Angeles Kings | NHL | ESPN |
 | LA Galaxy | MLS | ESPN |
