@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
-"""SL Sports 앱 마크 — 천장에 걸린 배너.
+"""SL Sports 앱 마크 — 입장권 한 장.
 
-경기장 천장에 걸린 우승 배너다. 램스 로열 블루에 흰 SL, 그 아래 말린 뿔 하나, 봉은
-솔 옐로. **뿔은 직접 그렸다** — 팀 실물 로고를 쓰면 앱이 램스 것처럼 보인다. 아는
-사람 눈에만 램스인 정도가 맞다.
+빨간 판 위에 흰 티켓. 왼쪽에 SL, 절취선 너머 스텁에 바코드. 팀 수나 도시 이름은 일부러
+안 넣었다 — 팀을 자주 넣고 빼는데, 그때마다 로고가 낡으면 안 된다.
 
-(2026-10 전에는 차저스 파우더블루에 번개였다. 차저스를 램스로 바꾸면서 같이 바꿨다.)
+(2026-10 까지는 램스 로열 블루 배너에 SL 과 뿔이었다. 2026-12 에 후보 여럿 중 이걸 골랐다.)
 
 만드는 법은 SVG 한 장 → qlmanage 로 1024 래스터 → sips 로 축소. 빌드에 안 끼워 뒀다 —
 아이콘은 1년에 한 번 바뀔까 말까 한데, 매 배포마다 렌더하면 그만큼 느려지고 깨질 자리만 는다.
@@ -13,7 +12,7 @@
     python3 assets/icon/gen_icon.py
 
 애플 아이콘만 **모서리를 안 깎는다**: iOS 가 자기 마스크를 한 번 더 씌우기 때문에,
-둥근 판을 주면 두 번 깎여 타일이 작아 보인다.
+둥근 판을 주면 두 번 깎여 타일이 작아 보인다. 아이폰·아이패드는 같은 1024 한 장을 쓴다.
 """
 import os
 import subprocess
@@ -21,37 +20,28 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 
-INK = "#101215"
-CHALK = "#FFFFFF"
-DIM = "#8B939E"
-BLUE = "#003594"   # 램스 로열 블루
-GOLD = "#FFD100"   # 램스 솔 옐로
+INK = "#14171c"
+PAPER = "#FFFFFF"
+RED = "#c3352b"    # globals.css --color-loss 와 같은 빨강
 FONT = "Helvetica Neue, Helvetica, Arial"
 
-BANNER = "M146 120 H 366 V 378 L 256 316 L 146 378 Z"
-# 헬멧 이마에서 뒤로 넘어가 아래로 말리는 뿔. 512 판 위에서 그렸고 가운데가 대략 (280, 240).
-# 크게 그리면 배너 아래 홈에 닿아서 0.36 배로 줄여 SL 과 홈 사이에 앉혔다(셋 그려 보고 고름).
-HORN = "M120 330 C 150 170, 330 120, 392 210 C 440 280, 380 360, 318 330 C 270 306, 290 246, 336 256"
-
-
-def horn(cx: float, cy: float, scale: float, stroke: float) -> str:
-    return (f'<g transform="translate({cx} {cy}) scale({scale}) translate(-280 -240)">'
-            f'<path d="{HORN}" fill="none" stroke="{GOLD}" stroke-width="{stroke / scale:.1f}" '
-            f'stroke-linecap="round" stroke-linejoin="round"/></g>')
+# 양옆에 반원 홈이 파인 티켓. 512 판 가운데(세로 150–362)에 앉는다.
+TICKET = "M72 150 H440 V226 A30 30 0 0 0 440 286 V362 H72 V286 A30 30 0 0 0 72 226Z"
+# 바코드 줄 길이 — 고르게 보이지 않게 섞었다.
+BARS = [30, 18, 30, 10, 30, 22, 14, 30, 18, 26, 10, 30, 20, 14, 30]
 
 
 def svg(rounded: bool) -> str:
-    plate = (f'<rect width="512" height="512" rx="112" fill="{INK}"/>' if rounded
-             else f'<rect width="512" height="512" fill="{INK}"/>')
+    plate = (f'<rect width="512" height="512" rx="112" fill="{RED}"/>' if rounded
+             else f'<rect width="512" height="512" fill="{RED}"/>')
+    bars = "".join(f'<rect x="372" y="{186 + i * 9}" width="{w}" height="5" fill="{INK}"/>'
+                   for i, w in enumerate(BARS))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   {plate}
-  <rect x="104" y="104" width="304" height="14" rx="7" fill="{GOLD}"/>
-  <circle cx="104" cy="111" r="12" fill="{GOLD}"/>
-  <circle cx="408" cy="111" r="12" fill="{GOLD}"/>
-  <path d="{BANNER}" fill="{BLUE}"/>
-  <text x="256" y="226" font-family="{FONT}" font-size="100" font-weight="700" font-style="italic"
-        text-anchor="middle" letter-spacing="-6" fill="{CHALK}">SL</text>
-  {horn(256, 276, 0.36, 13)}
+  <path d="{TICKET}" fill="{PAPER}"/>
+  <line x1="350" y1="164" x2="350" y2="348" stroke="{INK}" stroke-width="6" stroke-dasharray="10 12"/>
+  <text x="210" y="300" font-family="{FONT}" font-weight="800" font-style="italic" font-size="128" letter-spacing="-6" fill="{INK}" text-anchor="middle">SL</text>
+  {bars}
 </svg>'''
 
 

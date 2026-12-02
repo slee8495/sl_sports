@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "SL Sports",
     short_name: "SL Sports",
-    description: "Four cities, sixteen teams.",
+    description: "Every team I follow, on one screen.",
     start_url: "/",
     display: "standalone",
     background_color: "#f5f6f8",
