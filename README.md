@@ -1,6 +1,6 @@
 # SL Sports
 
-내가 응원하는 열다섯 팀을 한 화면에. 첫 화면에서 **Los Angeles**·**Colleges**·**London**·**Korea** 중 하나를 고르면 그 도시의
+내가 응원하는 열일곱 팀을 한 화면에. 첫 화면에서 **Los Angeles**·**Colleges**·**London**·**Korea** 중 하나를 고르면 그 도시의
 팀 로고가 꽂힌 **서가**가 나오고, 표지를 고르면 그 팀의 다음 경기·일정·로스터·순위표·부상자·
 뉴스가 나온다.
 
@@ -12,7 +12,9 @@
 | 팀 | 리그 | 출처 |
 | --- | --- | --- |
 | Los Angeles Rams | NFL | ESPN |
+| Los Angeles Chargers | NFL | ESPN |
 | Los Angeles Angels | MLB | ESPN |
+| Los Angeles Dodgers | MLB | ESPN |
 | LA Clippers | NBA | ESPN |
 | Anaheim Ducks | NHL | ESPN |
 | Los Angeles FC | MLS | ESPN |

@@ -1,5 +1,5 @@
 /**
- * 팀 표 — 응원하는 열다섯(LA 다섯, 대학 일곱, 런던 하나, 한국 둘). **여기가 유일한 표다.**
+ * 팀 표 — 응원하는 열일곱(LA 일곱, 대학 일곱, 런던 하나, 한국 둘). **여기가 유일한 표다.**
  *
  * 팀을 더하거나 빼는 일이 여기 한 줄을 고치는 일이어야 한다 — 주소를 여러 곳에 흩어 놓으면
  * 언젠가 한쪽만 고쳐지고, 화면에는 있는데 안 가져와지는 팀이 생긴다.
@@ -155,6 +155,23 @@ export const TEAMS: Team[] = [
     tagline: "Whose House? Rams House",
   },
   {
+    slug: "chargers",
+    name: "Los Angeles Chargers",
+    shortName: "Chargers",
+    nickname: "Bolts",
+    league: "NFL",
+    level: "pro",
+    sport: "Football",
+    shelf: "Pro",
+    city: "la",
+    colors: { primary: "#0080C6", secondary: "#FFC20E", onPrimary: "#FFFFFF" },
+    logo: "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+    homeVenue: "SoFi Stadium",
+    ticketsUrl: "https://www.chargers.com/tickets/",
+    source: { kind: "espn", path: "football/nfl", teamId: "24", standingsLevel: 3 },
+    tagline: "Bolt Up",
+  },
+  {
     slug: "angels",
     name: "Los Angeles Angels",
     shortName: "Angels",
@@ -170,6 +187,23 @@ export const TEAMS: Team[] = [
     ticketsUrl: "https://www.mlb.com/angels/tickets",
     source: { kind: "espn", path: "baseball/mlb", teamId: "3", standingsLevel: 3 },
     tagline: "Halo Nation",
+  },
+  {
+    slug: "dodgers",
+    name: "Los Angeles Dodgers",
+    shortName: "Dodgers",
+    nickname: "Blue Crew",
+    league: "MLB",
+    level: "pro",
+    sport: "Baseball",
+    shelf: "Pro",
+    city: "la",
+    colors: { primary: "#005A9C", secondary: "#EF3E42", onPrimary: "#FFFFFF" },
+    logo: "https://a.espncdn.com/i/teamlogos/mlb/500/lad.png",
+    homeVenue: "Dodger Stadium",
+    ticketsUrl: "https://www.mlb.com/dodgers/tickets",
+    source: { kind: "espn", path: "baseball/mlb", teamId: "19", standingsLevel: 3 },
+    tagline: "Bleed Dodger Blue",
   },
   {
     slug: "clippers",
