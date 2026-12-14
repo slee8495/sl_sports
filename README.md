@@ -35,7 +35,7 @@
 
 | 팀 | 리그 | 출처 |
 | --- | --- | --- |
-| Chelsea FC | Premier League | ESPN |
+| Tottenham Hotspur | Premier League | ESPN |
 
 **Korea**
 
