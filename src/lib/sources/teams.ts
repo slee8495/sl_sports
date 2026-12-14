@@ -128,7 +128,7 @@ export type Team = {
    *
    * 경기별 링크를 쓰지 않는 이유: ESPN 은 오늘 경기에만 티켓 링크를 주고, 그 링크는
    * 재판매 사이트다. 구단 공식 페이지 한 줄이 늘 살아 있고, 날짜는 거기서 고르면 된다.
-   * 확인한 값이고(2026-09-18 전부 200, LAFC·첼시·LG·수원은 2026-10-17, 보스턴 여섯은 2026-10-24), 리다이렉트도 제대로 따라간다.
+   * 확인한 값이고(2026-09-18 전부 200, LAFC·LG·수원은 2026-10-17, 토트넘은 2026-12-14, 보스턴 여섯은 2026-10-24), 리다이렉트도 제대로 따라간다.
    */
   ticketsUrl: string | null;
   source: Source;
@@ -259,22 +259,22 @@ export const TEAMS: Team[] = [
     tagline: "Black & Gold",
   },
   {
-    slug: "chelsea",
-    name: "Chelsea FC",
-    shortName: "Chelsea",
-    nickname: "Blues",
+    slug: "tottenham",
+    name: "Tottenham Hotspur",
+    shortName: "Spurs",
+    nickname: "Spurs",
     league: "Premier League",
     level: "pro",
     sport: "Soccer",
     shelf: "Pro",
     city: "london",
-    colors: { primary: "#034694", secondary: "#DBA111", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
-    homeVenue: "Stamford Bridge",
-    ticketsUrl: "https://www.chelseafc.com/en/tickets/mens-tickets",
+    colors: { primary: "#132257", secondary: "#FFFFFF", onPrimary: "#FFFFFF" },
+    logo: "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+    homeVenue: "Tottenham Hotspur Stadium",
+    ticketsUrl: "https://www.tottenhamhotspur.com/tickets/",
     // EPL 은 표가 하나(20팀)다. 그런데 level=1 은 빈 껍데기를 준다 — 표는 2 에 있다.
-    source: { kind: "espn", path: "soccer/eng.1", teamId: "363", standingsLevel: 2 },
-    tagline: "Keep the Blue Flag Flying High",
+    source: { kind: "espn", path: "soccer/eng.1", teamId: "367", standingsLevel: 2 },
+    tagline: "To Dare Is To Do",
   },
   {
     slug: "lg-twins",
