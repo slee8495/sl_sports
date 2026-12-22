@@ -16,7 +16,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.0"
     # 올릴 때마다 하나씩 올린다. 안 올리면 애플이 거절한다.
-    CURRENT_PROJECT_VERSION: "5"
+    CURRENT_PROJECT_VERSION: "6"
     SWIFT_VERSION: "5.0"
 
 targets:
@@ -28,6 +28,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.slstudio.slsports
+        # 프리뷰·복기 푸시(2026-12-21). APNs 키는 맥에만 있다(loop/apns_push.mjs).
+        CODE_SIGN_ENTITLEMENTS: SLSports/SLSports.entitlements
         PRODUCT_NAME: SLSports
         GENERATE_INFOPLIST_FILE: true
         INFOPLIST_KEY_CFBundleDisplayName: SL Sports

@@ -11,8 +11,17 @@
 | 앞으로 나올 때 1분 지났으면 다시 읽기 | 어제 보던 화면이 그대로 떠 있으면 **어제 것인데 오늘 것처럼 보인다** |
 | 바깥 링크는 사파리로 | 뉴스·티켓·중계 링크를 웹뷰에서 열면 주소창도 뒤로 가기도 없는 곳에 갇힌다 |
 | 마이크 허용 | 챗의 음성 입력. 웹뷰는 기본이 거절이라 막아 두면 그냥 안 된다 |
+| 푸시·아이콘 숫자 (`Push.swift`) | 프리뷰·복기. 켤 때마다 APNs 토큰을 `/api/push/register` 에 올리고, 맥 루프가 쏜다. 숫자는 안 읽은 수 — 웹의 종이 `badge` 다리로 맞춘다 |
 
-센서도, 푸시도, 웹↔네이티브 다리도 없다. 필요해지면 그때 더한다.
+앱 키(`x-app-key`)는 `tools/build.sh` 가 `~/.slstudio/sports-briefs/secrets.json` 에서
+`Secrets.swift` 로 만든다(커밋 안 함). **그래서 빌드는 `tools/build.sh` 로 한다** — Xcode 에서 바로
+열면 `appKey` 가 없다고 나온다(한 번 `tools/build.sh --sim` 을 돌리면 생긴다).
+
+```bash
+ios/tools/build.sh --sim            # 시뮬레이터용 컴파일만
+ios/tools/build.sh                  # 아카이브 → 테스트플라이트 업로드
+node ios/tools/asc.mjs <업로드 시각 ms>   # 처리 끝나면 "Family" 그룹에 붙인다(자동 배포 꺼져 있음)
+```
 
 ## 빌드
 

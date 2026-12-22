@@ -2,3 +2,6 @@
 *.xcodeproj/
 build/
 DerivedData/
+
+# tools/build.sh 가 ~/.slstudio/sports-briefs/secrets.json 에서 만든다. 커밋하지 않는다.
+SLSports/Secrets.swift

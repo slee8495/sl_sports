@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { Bell } from "@/components/Bell";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getShelfCard, type ShelfCard } from "@/lib/sources";
@@ -36,10 +38,13 @@ export default async function Library({ params }: { params: Promise<{ city: stri
         ← Cities
       </Link>
 
-      <header className="pt-2 pb-6">
+      <header className="flex items-start justify-between pt-2 pb-6">
         <p className="text-xs tracking-wide text-faint">
           <span className="font-semibold text-dim">{city.name}</span> · {todayLabel()}
         </p>
+        <Suspense fallback={<span className="h-9 w-9" />}>
+          <Bell />
+        </Suspense>
       </header>
 
       {shelves.map(({ shelf, teams }) => (

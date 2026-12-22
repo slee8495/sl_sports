@@ -6,10 +6,11 @@ import SwiftUI
 /// 홈 화면에서 다른 앱들과 같은 줄에 서고, 스포트라이트에 뜨고, 사파리 주소창 없이 열린다.
 /// 웹클립도 비슷해 보이지만 저장소가 사파리와 분리돼 있고 아이콘이 홈 화면에만 산다.
 ///
-/// 그래서 네이티브 쪽은 **웹뷰 하나와 새로고침**이 전부다. 센서도, 푸시도, 다리도 없다 —
-/// 이 앱이 하는 일에 그런 게 필요해지면 그때 더한다.
+/// 그래서 네이티브 쪽은 **웹뷰 하나와 새로고침**, 그리고 프리뷰·복기 **푸시와 아이콘 숫자**(Push.swift)가 전부다.
 @main
 struct SLSportsApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     var body: some Scene {
         WindowGroup {
             ContentView()
