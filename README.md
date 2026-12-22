@@ -107,6 +107,10 @@
 - 글은 **Vercel Blob**(비공개 스토어 `sl-sports-briefs`)의 JSON 파일에 산다 — `briefs/items.json`(30일),
   `briefs/read.json`(읽음), `push/tokens.json`(폰 APNs 토큰). DB 가 아니다.
 - 다 올리면 폰 푸시(맥에서 APNs 직접, SL 팀 공용 키) — 아이콘 숫자는 안 읽은 수.
+- 첫 화면 맨 아래와 종 화면에 최근 **30일치만** 보인다. 더 지난 글과 그 대화는 다음에 쓸 때 지운다.
+- 글 아래 **채팅창**은 SL Claude 와 같은 길이다 — `/api/briefs/chat` → 컨트롤 타워 `/api/remote`(order_add·order_send,
+  `TOWER_APP_KEY`) → 맥 `claude_general` 세션(구독) → 답을 Blob `chats/<글 id>.json` 에 옮김. 타워가 지시를 한 번에
+  하나씩 돌려서, 다른 지시가 도는 동안에는 답이 그 뒤에 온다.
 
 ## 구조
 
@@ -119,7 +123,7 @@ src/lib/sources/
   index.ts     화면이 부르는 창구. 어느 출처인지는 여기서 갈리고 여기서 끝난다.
   split.ts     일정을 다음 경기·다음 홈경기·최근 경기로 가르는 셈(바깥을 안 부른다)
 src/app/
-  page.tsx           도시 고르기 (Los Angeles · London · Korea) + 종(프리뷰·복기)
+  page.tsx           도시 고르기 (Los Angeles · London · Korea) + 종 + 맨 아래 프리뷰·복기 30일
   [city]/            도시 서가
   team/[slug]/       팀 화면 (Now · Schedule · Roster · Standings · News)
   briefs/            종을 누르면 오는 프리뷰·복기 목록과 한 편
@@ -154,6 +158,7 @@ npm run dev
 | `BLOB_READ_WRITE_TOKEN` | 프리뷰·복기·푸시 토큰 (Blob 스토어 `sl-sports-briefs` 를 이으면 생긴다) |
 | `SPORTS_LOOP_KEY` | 맥 루프 → `/api/briefs`, `/api/briefs/plan`, `/api/push/tokens` (`x-loop-key`) |
 | `SPORTS_APP_KEY` | 아이폰 앱 → `/api/push/register`, `/api/briefs/unread` (`x-app-key`) |
+| `TOWER_APP_KEY`, `TOWER_URL` | 글 아래 채팅 → 컨트롤 타워 원격 손 (SL Claude 와 같은 값) |
 
 두 키의 원본은 맥의 `~/.slstudio/sports-briefs/secrets.json` 이다(레포 밖).
 

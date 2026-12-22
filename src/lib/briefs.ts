@@ -1,4 +1,4 @@
-import { get, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 import { z } from "zod";
 
 /**
@@ -74,7 +74,11 @@ async function writeJson(path: string, body: unknown) {
 export async function readBriefs(): Promise<Brief[] | null> {
   const body = await readJson<{ briefs: Brief[] }>(ITEMS, { briefs: [] });
   if (!body) return null;
-  return [...(body.briefs ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // 한 달 지난 것은 화면에도 안 낸다(파일에서는 다음에 쓸 때 지워진다).
+  const cutoff = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString();
+  return (body.briefs ?? [])
+    .filter((b) => b.createdAt >= cutoff)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function readReadIds(): Promise<Set<string> | null> {
@@ -84,13 +88,16 @@ export async function readReadIds(): Promise<Set<string> | null> {
 
 /** 새 브리핑을 더한다. 같은 id 가 있으면 갈아 끼우고, 오래된 것은 버린다. */
 export async function addBriefs(incoming: Brief[]): Promise<number> {
+  const raw = await readJson<{ briefs: Brief[] }>(ITEMS, { briefs: [] });
   const current = await readBriefs();
-  if (current === null) throw new Error("could not read existing briefs");
-  const cutoff = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString();
-  const byId = new Map(current.filter((b) => b.createdAt >= cutoff).map((b) => [b.id, b]));
+  if (raw === null || current === null) throw new Error("could not read existing briefs");
+  const byId = new Map(current.map((b) => [b.id, b]));
   for (const b of incoming) byId.set(b.id, b);
   const briefs = [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   await writeJson(ITEMS, { briefs });
+  // 한 달 지나 버린 글의 대화도 같이 버린다(2026-12-21 사용자: "최근 1달치만 … 지난건 버려").
+  const dropped = (raw.briefs ?? []).filter((b) => !byId.has(b.id)).map((b) => `chats/${b.id}.json`);
+  if (dropped.length) await del(dropped).catch((e) => console.error("[briefs] drop chats", e));
   return briefs.length;
 }
 
