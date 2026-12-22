@@ -1,5 +1,6 @@
 import { get, put } from "@vercel/blob";
 import type { Brief } from "./briefs";
+import type { Team } from "./sources/teams";
 
 /**
  * 프리뷰·복기 한 편 아래의 채팅 — SL Claude 와 같은 길로 돈다(2026-12-21 사용자: "SL claude 처럼").
@@ -97,29 +98,51 @@ async function towerCommand(kind: "order_add" | "order_send", args: Record<strin
 /** 타워 지시를 찾는 표식. order_add 가 id 를 안 돌려줘서 첫 줄의 이 글자로 짝을 찾는다. */
 const marker = (chat: Chat) => `#sls-${chat.id}]`;
 
-function header(chat: Chat, brief: Brief) {
-  const kind = brief.kind === "preview" ? "프리뷰" : "복기";
-  return `[SL Sports ${kind} 대화 · ${marker(chat)}
-(SL Sports 앱의 경기 ${kind} 글 아래 채팅창에서 온 메시지입니다. 이 글과 이 경기·팀·선수에 대해 대화합니다.
-사용자는 폰으로 읽습니다 — 한국어로 짧게 답하세요. 필요하면 웹 검색으로 확인하고, 모르는 것은 지어내지 마세요.
-코드·파일은 고치지 마세요. 끝에 [[DONE]] 같은 표식은 붙이지 마세요.)`;
-}
+/** 대화의 주제 — 첫 메시지 머리말과, 세션이 없을 때 실어 보내는 바탕. */
+export type Subject = { header: string; background: string };
 
-function briefText(brief: Brief) {
+const RULES = `사용자는 폰으로 읽습니다 — 한국어로 짧게 답하세요. 필요하면 웹 검색으로 확인하고, 모르는 것은 지어내지 마세요.
+코드·파일은 고치지 마세요. 끝에 [[DONE]] 같은 표식은 붙이지 마세요.`;
+
+/** 프리뷰·복기 글 아래 대화. */
+export function briefSubject(chat: Chat, brief: Brief): Subject {
+  const kind = brief.kind === "preview" ? "프리뷰" : "복기";
   const score = brief.score ? `\n점수: ${brief.score.ours}-${brief.score.theirs} ${brief.score.result ?? ""}` : "";
-  return `[이 글]
+  return {
+    header: `[SL Sports ${kind} 대화 · ${marker(chat)}
+(SL Sports 앱의 경기 ${kind} 글 아래 채팅창에서 온 메시지입니다. 이 글과 이 경기·팀·선수에 대해 대화합니다.
+${RULES})`,
+    background: `[이 글]
 팀: ${brief.team} ${brief.isHome === false ? "@" : "vs"} ${brief.opponent} · 경기 시각(UTC) ${brief.startsAt ?? "?"}${score}
 제목: ${brief.headline}
 ${brief.bullets.map((b) => `- ${b}`).join("\n")}
 출처: ${brief.sources.map((s) => s.url).join(" ")}
-[여기까지]`;
+[여기까지]`,
+  };
 }
+
+/** 팀 화면 아래 대화(2026-12-22 사용자: "팀별로도 대화할 수 있는 공간"). 그 팀의 최근 글 제목을 바탕으로 싣는다. */
+export function teamSubject(chat: Chat, team: Team, recent: Brief[]): Subject {
+  return {
+    header: `[SL Sports 팀 대화 · ${marker(chat)}
+(SL Sports 앱의 ${team.name} 팀 화면 채팅창에서 온 메시지입니다. 이 팀(선수·감독·경기·순위·이적·부상)에 대해 골수팬과 대화합니다.
+${RULES})`,
+    background: `[이 팀]
+${team.name} · ${team.league}
+최근 프리뷰·복기 제목:
+${recent.slice(0, 8).map((b) => `- ${b.kind === "preview" ? "프리뷰" : "복기"} vs ${b.opponent} (${b.startsAt?.slice(0, 10) ?? "?"}): ${b.headline}`).join("\n") || "- (없음)"}
+[여기까지]`,
+  };
+}
+
+/** 팀 대화의 id. 글 id 와 안 겹치게 앞에 "team-" 을 붙인다. */
+export const teamChatId = (slug: string) => `team-${slug}`;
 
 function context(chat: Chat) {
   const recent = chat.messages.slice(-13, -1);
   if (!recent.length) return "";
   const lines = recent.map((m) => `${m.role === "user" ? "나" : "Claude"}: ${m.text.slice(0, 800)}`);
-  return `\n\n[이 글의 지난 대화 — 이어서 답해 주세요]\n${lines.join("\n")}\n[여기까지]`;
+  return `\n\n[이 대화의 지난 이야기 — 이어서 답해 주세요]\n${lines.join("\n")}\n[여기까지]`;
 }
 
 /** 타워 상태를 대화에 옮긴다. 바뀌었으면 true. */
@@ -165,7 +188,7 @@ export async function syncChat(chat: Chat): Promise<Chat> {
   return chat;
 }
 
-export async function sendChat(chat: Chat, brief: Brief, input: string): Promise<Chat> {
+export async function sendChat(chat: Chat, subject: Subject, input: string): Promise<Chat> {
   const orders = await towerOrders();
   applyOrders(chat, orders);
   const now = Date.now();
@@ -174,7 +197,7 @@ export async function sendChat(chat: Chat, brief: Brief, input: string): Promise
   if (o) {
     await towerCommand("order_send", { id: o.id, text: input });
   } else {
-    const body = `${header(chat, brief)}\n\n${chat.session ? "" : `${briefText(brief)}${context(chat)}\n\n`}${input}`;
+    const body = `${subject.header}\n\n${chat.session ? "" : `${subject.background}${context(chat)}\n\n`}${input}`;
     await towerCommand("order_add", { repo: REPO, text: body, ...(chat.session ? { session: chat.session } : {}) });
     chat.orderId = undefined;
     chat.pendingSince = now;

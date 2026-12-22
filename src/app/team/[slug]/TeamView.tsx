@@ -12,6 +12,8 @@ import { dayLabel, gameLabel, relative, shortDate, timeLabel } from "@/lib/forma
 import { Empty, Failed, FormStrip, GameRow, LiveDot, PlayMark, scoreline, SectionTitle, Side, Tickets } from "@/components/Bits";
 import type { Highlight } from "@/lib/sources/youtube";
 import { BracketTab } from "./Bracket";
+import { Chat } from "@/app/briefs/Chat";
+import type { PublicChat } from "@/lib/briefChat";
 
 type Props = {
   team: Team;
@@ -20,11 +22,13 @@ type Props = {
   live: Fetched<Game | null>;
   /** 종목별 최근 경기 하이라이트. 서버가 미리 찾아 둔다(`page.tsx`). */
   highlights: Record<string, Highlight>;
+  /** 팀 대화(맥의 Claude). 못 읽었으면 null — 그래도 창은 그린다. */
+  chat: PublicChat | null;
 };
 
 type TabKey = "now" | "schedule" | "roster" | "standings" | "playoffs" | "news";
 
-export function TeamView({ team, programs, news, live: liveNow, highlights }: Props) {
+export function TeamView({ team, programs, news, live: liveNow, highlights, chat }: Props) {
   /*
     **종목이 화면의 단위다.** 오렌지 루터란은 한 학교가 풋볼도 야구도 하고, 전적도
     순위표도 로스터도 종목마다 다르다. 그래서 고른 종목이 이 화면 전체를 정한다 —
@@ -139,6 +143,14 @@ export function TeamView({ team, programs, news, live: liveNow, highlights }: Pr
         {active === "standings" && <StandingsTab standings={standings} accent={team.colors.primary} />}
         {active === "playoffs" && <BracketTab rounds={postseason} accent={team.colors.primary} />}
         {active === "news" && <NewsTab news={news} />}
+      </div>
+
+      {/*
+        팀 대화(2026-12-22 사용자: "팀별로도 대화할 수 있는 공간"). 어느 탭에 있든 맨 아래에 있다.
+        글 아래 대화와 같은 길 — 컨트롤 타워 → 맥의 Claude(구독). 푸시를 누르면 #chat 으로 온다.
+      */}
+      <div id="chat" className="scroll-mt-4">
+        <Chat id={`team-${team.slug}`} accent={team.colors.primary} initial={chat} about={team.shortName} markOnOpen />
       </div>
     </main>
   );
