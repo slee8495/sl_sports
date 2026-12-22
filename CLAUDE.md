@@ -8,8 +8,11 @@
   Claude 에게 웹 검색을 시켜 채우던 구조는 2026-09 에 걷어냈다 — 비용이 유일한 고정비였고,
   값은 늘 하루 낡았고, 없는 경기를 지어낸 적도 있다. 모델은 SLKeyboard 엔드포인트(`/api/transcribe`, `/api/correct`)에만 쓴다 —
   챗 어시스턴트는 2026-10 에 걷어냈다.
+  **예외 하나 — 프리뷰·복기 불렛(2026-12-21 사용자 지시).** 맥의 Claude 구독 루프(`loop/`)가 쓰고,
+  경기 고르기·점수·상대·시각은 여전히 출처 값이다. 이 예외를 다른 칸으로 넓히지 말 것.
 - **크론과 DB 를 다시 넣지 않는다.** 화면을 열 때 읽는다. `vercel.ts` 에 크론이 없는 것은
-  빠뜨린 게 아니다.
+  빠뜨린 게 아니다. 프리뷰·복기는 맥 launchd 가 돌리고 Blob JSON 파일에 적는다(README "프리뷰·복기").
+- 맥 루프(`loop/briefs.sh`)의 `TOWER_GATE` 줄은 지우지 않는다(컨트롤 타워 규칙). 고치면 `loop/install.sh` 로 다시 깐다.
 
 ## 고칠 때
 
@@ -25,5 +28,5 @@
 
 ```bash
 npm run build          # 타입 검사 포함
-npx next start -p 3100 # Los Angeles·Boston·London·Korea 열일곱 팀 화면을 눌러 볼 것
+npx next start -p 3100 # Los Angeles·London·Korea 열 팀 화면과 종(/briefs)을 눌러 볼 것
 ```

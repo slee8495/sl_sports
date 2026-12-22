@@ -29,6 +29,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             state.reloadIfStale()
+            Badge.refresh()
         }
     }
 }

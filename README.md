@@ -1,6 +1,25 @@
 # SL Sports
 
-내가 응원하는 열일곱 팀을 한 화면에. 첫 화면에서 **Los Angeles**·**Colleges**·**London**·**Korea** 중 하나를 고르면 그 도시의
+내가 응원하는 열 팀을 한 화면에. 첫 화면에서 **Los Angeles**·**London**·**Korea** 중 하나를 고르면 그 도시의
+팀 로고가 꽂힌 **서가**가 나오고, 표지를 고르면 그 팀의 다음 경기·일정·로스터·순위표·부상자·
+뉴스가 나온다.
+
+골수팬용이다. 입문자에게 종목을 설명하지 않는다 — 다음 홈경기가 언제인지, 누가 다쳤는지,
+지금 몇 위인지를 **빨리** 보여 주는 것이 전부다.
+
+**Los Angeles**
+
+| 팀 | 리그 | 출처 |
+| --- | --- | --- |
+| Los Angeles Rams | NFL | ESPN |
+| Los Angeles Chargers | NFL | ESPN |
+| Los Angeles Angels | MLB | ESPN |
+| Los Angeles Dodgers | MLB | ESPN |
+| LA Clippers | NBA | ESPN |
+| Anaheim Ducks | NHL | ESPN |
+| Los Angeles FC | MLS | ESPN |
+
+**London**·**Korea** 중 하나를 고르면 그 도시의
 팀 로고가 꽂힌 **서가**가 나오고, 표지를 고르면 그 팀의 다음 경기·일정·로스터·순위표·부상자·
 뉴스가 나온다.
 
@@ -73,20 +92,39 @@
 
 지금은 **화면을 열 때 그 자리에서 읽는다.** 크론도 DB 도 없다. 되살릴 것도 없다.
 
+### 프리뷰·복기 (2026-12-21) — 유일하게 모델이 쓰는 글
+
+사용자: "클로드 구독파워만 써서 … 하루에 한번 루프를 도는거지. 경기가 있는걸 파악하고 그 경기에 대한
+프리뷰와 복기를 각각." 예전 구조와 다른 점:
+
+- **API 비용이 아니라 맥의 Claude 구독**(`claude -p`)이다. 맥의 launchd `com.slstudio.sports-briefs` 가
+  매일 22:45 PT 에 `loop/briefs.sh` 를 돌린다(설치는 `loop/install.sh`, 사본은 `~/.slstudio/sports-briefs/`).
+  Vercel 크론이 아니다 — 컨트롤 타워 게이트(`sports-briefs`)를 거친다.
+- **경기를 고르는 건 모델이 아니다.** 루프가 앱에 묻는다(`/api/briefs/plan`) — 30시간 안의 경기는 프리뷰,
+  48시간 안에 끝난 경기는 복기, 이미 쓴 건 뺀다. 없는 날은 모델을 안 부른다.
+- **점수·상대·시각도 모델이 아니다.** 출처 값을 `loop/merge.mjs` 가 붙인다. 모델은 제목 한 줄·불렛·출처 링크만 쓴다.
+- 화면의 다른 칸(일정·순위표·로스터…)은 지금도 모델을 안 탄다.
+- 글은 **Vercel Blob**(비공개 스토어 `sl-sports-briefs`)의 JSON 파일에 산다 — `briefs/items.json`(30일),
+  `briefs/read.json`(읽음), `push/tokens.json`(폰 APNs 토큰). DB 가 아니다.
+- 다 올리면 폰 푸시(맥에서 APNs 직접, SL 팀 공용 키) — 아이콘 숫자는 안 읽은 수.
+
 ## 구조
 
 ```
 src/lib/sources/
-  teams.ts     스물한 팀 표(도시 칸 포함). 팀을 더하고 빼는 일은 여기 한 줄을 고치는 일이다.
+  teams.ts     열 팀 표(도시 칸 포함). 대학 팀은 2026-12-21 에 뺐다. 팀을 더하고 빼는 일은 여기 한 줄을 고치는 일이다.
   espn.ts      ESPN 어댑터
   naver.ts     네이버 스포츠 어댑터(KBO·K리그)
   sidearm.ts   학교 캘린더(.ics)·RSS 어댑터
   index.ts     화면이 부르는 창구. 어느 출처인지는 여기서 갈리고 여기서 끝난다.
   split.ts     일정을 다음 경기·다음 홈경기·최근 경기로 가르는 셈(바깥을 안 부른다)
 src/app/
-  page.tsx           도시 고르기 (Los Angeles · Colleges · London · Korea)
+  page.tsx           도시 고르기 (Los Angeles · London · Korea) + 종(프리뷰·복기)
   [city]/            도시 서가
   team/[slug]/       팀 화면 (Now · Schedule · Roster · Standings · News)
+  briefs/            종을 누르면 오는 프리뷰·복기 목록과 한 편
+src/lib/briefs.ts    프리뷰·복기·푸시 토큰 (Vercel Blob 의 JSON 파일)
+loop/                맥의 하루 한 번 루프 (아래 "프리뷰·복기")
 ```
 
 값은 Next 데이터 캐시가 들고 있고 TTL 은 종류마다 다르다 — 점수는 1분, 일정은 15분,
@@ -108,11 +146,16 @@ npm install
 npm run dev
 ```
 
-환경 변수는 SLKeyboard 엔드포인트에만 필요하다. 팀 데이터는 키가 없다.
+팀 데이터는 키가 없다. 키는 SLKeyboard 엔드포인트와 프리뷰·복기에만.
 
 | 변수 | 쓰는 곳 |
 | --- | --- |
 | `KEYBOARD_API_KEY` | `/api/transcribe`, `/api/correct` (SLKeyboard 앱이 부른다) |
+| `BLOB_READ_WRITE_TOKEN` | 프리뷰·복기·푸시 토큰 (Blob 스토어 `sl-sports-briefs` 를 이으면 생긴다) |
+| `SPORTS_LOOP_KEY` | 맥 루프 → `/api/briefs`, `/api/briefs/plan`, `/api/push/tokens` (`x-loop-key`) |
+| `SPORTS_APP_KEY` | 아이폰 앱 → `/api/push/register`, `/api/briefs/unread` (`x-app-key`) |
+
+두 키의 원본은 맥의 `~/.slstudio/sports-briefs/secrets.json` 이다(레포 밖).
 
 AI Gateway 는 Vercel OIDC 로 붙는다(`/api/transcribe`, `/api/correct`). **팀 데이터는 모델을 안 쓴다.**
 챗 어시스턴트(`/api/chat`, `/api/speak`)는 2026-10 에 걷어냈다.
@@ -120,7 +163,7 @@ AI Gateway 는 Vercel OIDC 로 붙는다(`/api/transcribe`, `/api/correct`). **�
 ## 아이폰 앱
 
 `ios/` 에 `WKWebView` 껍데기가 있다. 화면은 이 웹앱을 그대로 쓰고, 네이티브는 당겨
-새로고침·복귀 시 갱신·바깥 링크·마이크만 맡는다. 빌드와 테스트플라이트는
+새로고침·복귀 시 갱신·바깥 링크·마이크, 그리고 프리뷰·복기 푸시와 아이콘 숫자만 맡는다. 빌드와 테스트플라이트는
 [`ios/README.md`](ios/README.md).
 
 ## 아이콘

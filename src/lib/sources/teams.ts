@@ -1,5 +1,7 @@
 /**
- * 팀 표 — 응원하는 열일곱(LA 일곱, 대학 일곱, 런던 하나, 한국 둘). **여기가 유일한 표다.**
+ * 팀 표 — 응원하는 열(LA 일곱, 런던 하나, 한국 둘). **여기가 유일한 표다.**
+ *
+ * 대학 팀(하버드·UCSD·UCI)은 2026-12-21 에 뺐다(사용자: "college 팀들은 아예 지워줘").
  *
  * 팀을 더하거나 빼는 일이 여기 한 줄을 고치는 일이어야 한다 — 주소를 여러 곳에 흩어 놓으면
  * 언젠가 한쪽만 고쳐지고, 화면에는 있는데 안 가져와지는 팀이 생긴다.
@@ -80,15 +82,13 @@ export type Source = EspnSource | SchoolSource | NaverSource;
 /**
  * 첫 화면의 갈림길. 도시를 고르면 그 도시의 서가가 나온다.
  *
- * 대학은 지역을 가리지 않고 Colleges 한 곳에 모은다. 같은 학교도 종목마다 따로 한 칸이다(하버드는 풋볼·농구·야구 세 칸).
  * "Korea" 는 도시가 아니라 나라지만 LG(서울)와 수원을 한 칸에 둔다.
  * 이름은 줄이지 않는다 — "LA" 가 아니라 "Los Angeles".
  */
-export type CityKey = "la" | "colleges" | "london" | "korea";
+export type CityKey = "la" | "london" | "korea";
 
 export const CITIES: { key: CityKey; name: string }[] = [
   { key: "la", name: "Los Angeles" },
-  { key: "colleges", name: "Colleges" },
   { key: "london", name: "London" },
   { key: "korea", name: "Korea" },
 ];
@@ -310,165 +310,6 @@ export const TEAMS: Team[] = [
     // 2024 년부터 K리그2. 승격하면 league 를 "kleague" 로, leagueName 을 "K League 1" 로.
     source: { kind: "naver", sport: "kfootball", league: "kleague2", teamCode: "02", leagueName: "K League 2" },
     tagline: "Pride of Suwon",
-  },
-  {
-    slug: "harvard",
-    name: "Harvard Crimson",
-    shortName: "Harvard",
-    nickname: "Crimson",
-    league: "Football · Ivy League",
-    level: "college",
-    sport: "Football",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#A51C30", secondary: "#1E1E1E", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/108.png",
-    homeVenue: "Harvard Stadium",
-    ticketsUrl: "https://gocrimson.com/tickets",
-    // 아이비리그는 FCS 다. 그룹을 안 주면 ESPN 은 FBS 표만 준다 — 81 이 FCS.
-    source: {
-      kind: "espn",
-      path: "football/college-football",
-      teamId: "108",
-      standingsLevel: 2,
-      standingsGroup: "81",
-    },
-    tagline: "Go Crimson",
-  },
-  {
-    slug: "tritons-baseball",
-    name: "UC San Diego Tritons",
-    shortName: "UCSD",
-    nickname: "Tritons",
-    league: "Baseball · Big West",
-    level: "college",
-    sport: "Baseball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#182B49", secondary: "#FFCD00", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/28.png",
-    homeVenue: "Triton Ballpark",
-    ticketsUrl: "https://ucsdtritons.com/tickets",
-    // 대학 야구는 ESPN 팀 번호가 농구·풋볼과 다르다(UCSD 28 → 1147). 학교마다 따로 찾은 값이다.
-    // 스탠딩 3 = 컨퍼런스. 2 는 디비전 I 한 덩어리를 준다.
-    source: {
-      kind: "espn",
-      path: "baseball/college-baseball",
-      teamId: "1147",
-      standingsLevel: 3,
-    },
-    tagline: "Go Tritons",
-  },
-  {
-    slug: "uci-baseball",
-    name: "UC Irvine Anteaters",
-    shortName: "UC Irvine",
-    nickname: "Anteaters",
-    league: "Baseball · Big West",
-    level: "college",
-    sport: "Baseball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#002B5C", secondary: "#FEC52E", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/300.png",
-    homeVenue: "Cicerone Field at Anteater Ballpark",
-    ticketsUrl: "https://ucirvinesports.com/tickets",
-    source: {
-      kind: "espn",
-      path: "baseball/college-baseball",
-      teamId: "142",
-      standingsLevel: 3,
-    },
-    tagline: "Zot Zot Zot",
-  },
-  {
-    slug: "harvard-baseball",
-    name: "Harvard Crimson",
-    shortName: "Harvard",
-    nickname: "Crimson",
-    league: "Baseball · Ivy League",
-    level: "college",
-    sport: "Baseball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#A51C30", secondary: "#1E1E1E", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/108.png",
-    homeVenue: "O'Donnell Field",
-    ticketsUrl: "https://gocrimson.com/tickets",
-    // ESPN 순위표에 아이비리그 야구가 없다(2026-11 확인). 순위표에는 다른 컨퍼런스만 뜬다.
-    source: {
-      kind: "espn",
-      path: "baseball/college-baseball",
-      teamId: "363",
-      standingsLevel: 3,
-    },
-    tagline: "Go Crimson",
-  },
-  {
-    slug: "tritons",
-    name: "UC San Diego Tritons",
-    shortName: "UCSD",
-    nickname: "Tritons",
-    league: "Basketball · Big West",
-    level: "college",
-    sport: "Basketball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#182B49", secondary: "#FFCD00", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/28.png",
-    homeVenue: "LionTree Arena",
-    ticketsUrl: "https://ucsdtritons.com/tickets",
-    source: {
-      kind: "espn",
-      path: "basketball/mens-college-basketball",
-      teamId: "28",
-      standingsLevel: 2,
-    },
-    tagline: "Go Tritons",
-  },
-  {
-    slug: "uci",
-    name: "UC Irvine Anteaters",
-    shortName: "UC Irvine",
-    nickname: "Anteaters",
-    league: "Basketball · Big West",
-    level: "college",
-    sport: "Basketball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#002B5C", secondary: "#FEC52E", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/300.png",
-    homeVenue: "Bren Events Center",
-    ticketsUrl: "https://ucirvinesports.com/tickets",
-    source: {
-      kind: "espn",
-      path: "basketball/mens-college-basketball",
-      teamId: "300",
-      standingsLevel: 2,
-    },
-    tagline: "Zot Zot Zot",
-  },
-  {
-    slug: "harvard-basketball",
-    name: "Harvard Crimson",
-    shortName: "Harvard",
-    nickname: "Crimson",
-    league: "Basketball · Ivy League",
-    level: "college",
-    sport: "Basketball",
-    shelf: "College",
-    city: "colleges",
-    colors: { primary: "#A51C30", secondary: "#1E1E1E", onPrimary: "#FFFFFF" },
-    logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/108.png",
-    homeVenue: "Lavietes Pavilion",
-    ticketsUrl: "https://gocrimson.com/tickets",
-    source: {
-      kind: "espn",
-      path: "basketball/mens-college-basketball",
-      teamId: "108",
-      standingsLevel: 2,
-    },
-    tagline: "Go Crimson",
   },
 ];
 

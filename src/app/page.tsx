@@ -4,6 +4,7 @@ import { getShelfCard } from "@/lib/sources";
 import { CITIES, TEAMS } from "@/lib/sources/teams";
 import { todayLabel } from "@/lib/format";
 import { Slate } from "@/components/Slate";
+import { Bell } from "@/components/Bell";
 
 // "in 2h" 같은 글자 때문에 매번 그린다. 바깥 요청은 fetch 캐시가 막아 준다.
 export const dynamic = "force-dynamic";
@@ -24,9 +25,15 @@ export default function Cities() {
       예전처럼 위아래로 이어진다.
     */
     <main className="lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-12">
-      <header className="pt-2 lg:col-span-2">
-        <p className="text-xs tracking-wide text-faint">{todayLabel()}</p>
-        <h1 className="mt-2 text-[22px] leading-tight font-semibold">SL Sports</h1>
+      <header className="flex items-start justify-between pt-2 lg:col-span-2">
+        <div>
+          <p className="text-xs tracking-wide text-faint">{todayLabel()}</p>
+          <h1 className="mt-2 text-[22px] leading-tight font-semibold">SL Sports</h1>
+        </div>
+        {/* 종 — 프리뷰·복기. Blob 을 기다리지 않게 따로 채운다. */}
+        <Suspense fallback={<span className="h-9 w-9" />}>
+          <Bell />
+        </Suspense>
       </header>
 
       <div className="pb-7 lg:pb-0">

@@ -2,7 +2,7 @@ import SwiftUI
 import SafariServices
 import WebKit
 
-private let siteURL = URL(string: "https://slsports.vercel.app")!
+let siteURL = URL(string: "https://slsports.vercel.app")!
 
 /// 웹뷰가 지금 어떤 상태인지, 그리고 바깥에서 그걸 건드리는 통로.
 @MainActor
@@ -21,6 +21,13 @@ final class WebState: ObservableObject {
     func reload() {
         failed = false
         webView?.load(URLRequest(url: siteURL))
+    }
+
+    /// 푸시를 눌렀을 때 — 그 글로 바로 간다.
+    func open(path: String) {
+        failed = false
+        guard let url = URL(string: path, relativeTo: siteURL) else { return }
+        webView?.load(URLRequest(url: url))
     }
 
     /// 마지막으로 읽은 지 1분이 지났으면 다시 읽는다.
@@ -52,6 +59,12 @@ struct SiteWebView: UIViewRepresentable {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
         config.applicationNameForUserAgent = "SLSports/\(build)"
 
+        /*
+          웹 화면의 종이 안 읽은 수를 그리면 `badge` 다리로 알려 온다 — 글을 읽자마자 아이콘 숫자도
+          줄어든다(BadgeSync.tsx).
+        */
+        config.userContentController.add(context.coordinator, name: "badge")
+
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
@@ -72,15 +85,21 @@ struct SiteWebView: UIViewRepresentable {
 
         state.webView = webView
         webView.load(URLRequest(url: siteURL))
+        PushRouter.shared.attach(state)
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         private let state: WebState
 
         init(state: WebState) { self.state = state }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "badge", let n = message.body as? Int else { return }
+            Badge.set(n)
+        }
 
         @objc func pulled(_ sender: UIRefreshControl) {
             state.reload()
