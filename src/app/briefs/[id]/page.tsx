@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readBriefs } from "@/lib/briefs";
 import { findTeam } from "@/lib/sources/teams";
-import { gameLabel } from "@/lib/format";
+import { gameLabel, slashDate } from "@/lib/format";
+import { findHighlight } from "@/lib/sources/youtube";
+import { nameTokens } from "@/lib/highlight";
 import { KindTag } from "@/components/KindTag";
 import { MarkRead } from "../MarkRead";
 import { Chat } from "../Chat";
@@ -23,6 +25,20 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
   const brief = briefs.find((b) => b.id === decodeURIComponent(id));
   if (!brief) notFound();
   const team = findTeam(brief.team);
+  /*
+    복기에는 하이라이트 링크(2026-12-22 사용자: "recap 에 하이라이트 링크도 달아주면 되"). 팀 화면의 "최근 경기"
+    버튼과 같은 찾기 — 영상을 찾으면 그 영상, 못 찾으면 유튜브 검색 결과. 반나절 캐시.
+  */
+  const highlight =
+    brief.kind === "recap" && team
+      ? await findHighlight(
+          [team.shortName, brief.opponent, "highlights", slashDate(brief.startsAt)].filter(Boolean).join(" "),
+          nameTokens(team.name, team.shortName, team.nickname),
+          nameTokens(brief.opponent),
+          brief.startsAt,
+          team.sport,
+        ).catch(() => null)
+      : null;
   const chat = await readChat(brief.id).then((c) => (c ? syncChat(c) : null)).catch(() => null);
   const primary = team?.colors.primary ?? "#14171c";
   const onPrimary = team?.colors.onPrimary ?? "#ffffff";
@@ -60,6 +76,22 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
           ) : null}
         </div>
       </div>
+
+      {highlight ? (
+        <a
+          href={highlight.url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 flex items-center gap-2.5 rounded-[3px] border border-edge bg-riser px-3.5 py-2.5 hover:bg-riser-2"
+        >
+          <span className="text-[13px]">▶</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold">Watch highlights</span>
+            <span className="block truncate text-[12px] text-faint">{highlight.title ?? "Search on YouTube"}</span>
+          </span>
+          <span className="text-faint">→</span>
+        </a>
+      ) : null}
 
       <div className="mt-5 flex items-center gap-2">
         <KindTag kind={brief.kind} />
