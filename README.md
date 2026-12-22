@@ -111,6 +111,9 @@
 - 글 아래 **채팅창**은 SL Claude 와 같은 길이다 — `/api/briefs/chat` → 컨트롤 타워 `/api/remote`(order_add·order_send,
   `TOWER_APP_KEY`) → 맥 `claude_general` 세션(구독) → 답을 Blob `chats/<글 id>.json` 에 옮김. 타워가 지시를 한 번에
   하나씩 돌려서, 다른 지시가 도는 동안에는 답이 그 뒤에 온다.
+- 답이 끝나면 타워(`remote.py` 의 `slsports_push`, 12-21 덧붙임)가 `/api/briefs/chat/notify` 로 "새 답" 을 적고
+  SL Sports 앱으로 푸시한다(타워 앱으로는 안 감). 아이콘 숫자 = 안 읽은 새 글 + Claude 새 답. 첫 화면 맨 위 한 줄과
+  글 줄 오른쪽 빨간 숫자가 그 수가 어디서 왔는지 말해 준다. 글을 열면 지워진다(`briefs/replies.json`).
 
 ## 구조
 

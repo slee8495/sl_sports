@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PublicChat } from "@/lib/briefChat";
+import { markBriefRead } from "./actions";
 
 /**
  * 글 아래 채팅창. 보내면 맥의 Claude(구독)가 답한다 — 컨트롤 타워를 거쳐 한 번에 하나씩이라
@@ -29,6 +30,20 @@ export function Chat({ id, accent, initial }: { id: string; accent: string; init
   useEffect(() => {
     if (count) end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [count]);
+
+  /*
+    보고 있는 동안 답이 오면 그 답은 읽은 것이다. 맥의 "새 답" 표시(notify)가 화면보다 조금 늦게 올 수 있어서
+    지금 한 번, 20초 뒤에 한 번 더 지운다 — 안 그러면 본 답 때문에 아이콘에 1 이 남는다.
+  */
+  const replies = chat?.messages.filter((m) => m.role === "claude").length ?? 0;
+  const seen = useRef(replies);
+  useEffect(() => {
+    if (replies <= seen.current) return;
+    seen.current = replies;
+    markBriefRead(id);
+    const t = setTimeout(() => markBriefRead(id), 20000);
+    return () => clearTimeout(t);
+  }, [replies, id]);
 
   async function send() {
     const input = text.trim();

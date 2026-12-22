@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CITIES, TEAMS } from "@/lib/sources/teams";
 import { todayLabel } from "@/lib/format";
 import { Bell } from "@/components/Bell";
-import { readBriefs, readReadIds } from "@/lib/briefs";
+import { readBriefs, readReadIds, readReplyIds, unread } from "@/lib/briefs";
 import { BriefList } from "@/components/BriefList";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +30,11 @@ export default function Cities() {
           <Bell />
         </Suspense>
       </header>
+
+      {/* 아이콘 숫자가 왜 떴는지 — 새 글 몇 개, 새 답 몇 개. 눌러서 바로 그 목록으로. */}
+      <Suspense fallback={null}>
+        <WhyBadge />
+      </Suspense>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-5">
         {CITIES.map((city) => {
@@ -69,7 +74,9 @@ export default function Cities() {
         <div className="flex items-center gap-3">
           <h2 className="wide text-[13px] font-semibold text-dim">Previews &amp; Recaps</h2>
           <span className="h-px flex-1 bg-edge" />
-          <span className="text-[11px] text-faint">last 30 days</span>
+          <Suspense fallback={<span className="text-[11px] text-faint">last 30 days</span>}>
+            <SectionCount />
+          </Suspense>
         </div>
         <Suspense fallback={<p className="mt-3 text-sm text-dim">Loading…</p>}>
           <Briefs />
@@ -81,8 +88,39 @@ export default function Cities() {
 
 /** 맨 아래 — 최근 한 달의 프리뷰·복기. */
 async function Briefs() {
-  const [briefs, read] = await Promise.all([readBriefs(), readReadIds()]);
+  const [briefs, read, replies] = await Promise.all([readBriefs(), readReadIds(), readReplyIds()]);
   if (briefs === null) return <p className="mt-3 text-sm text-dim">Couldn&apos;t load previews right now.</p>;
   if (briefs.length === 0) return <p className="mt-3 text-sm text-dim">No previews yet — the first ones arrive after tonight&apos;s run.</p>;
-  return <BriefList briefs={briefs} read={read} className="mt-3" />;
+  return <BriefList briefs={briefs} read={read} replies={replies} className="mt-3" />;
+}
+
+/** 안 읽은 게 있으면 맨 위에 한 줄 — "새 글 2 · Claude 새 답 1". */
+async function WhyBadge() {
+  const u = await unread();
+  if (!u || u.total === 0) return null;
+  const parts = [
+    u.briefs ? `${u.briefs} new ${u.briefs === 1 ? "brief" : "briefs"}` : "",
+    u.replies ? `${u.replies} new ${u.replies === 1 ? "reply" : "replies"} from Claude` : "",
+  ].filter(Boolean);
+  return (
+    <Link
+      href="/briefs"
+      className="-mt-2 mb-5 flex items-center gap-2 rounded-[3px] border border-edge bg-riser px-3.5 py-2.5 text-[13.5px] hover:bg-riser-2"
+    >
+      <span className="h-2 w-2 shrink-0 rounded-full bg-loss" />
+      <span className="font-semibold">{parts.join(" · ")}</span>
+      <span className="ml-auto text-faint">→</span>
+    </Link>
+  );
+}
+
+/** 칸 제목 옆 — 안 읽은 게 있으면 그 수(아이콘 숫자와 같다), 없으면 "last 30 days". */
+async function SectionCount() {
+  const u = await unread();
+  if (!u || u.total === 0) return <span className="text-[11px] text-faint">last 30 days</span>;
+  return (
+    <span className="min-w-[20px] rounded-full bg-loss px-1.5 text-center text-[11.5px] leading-[20px] font-semibold text-white">
+      {u.total}
+    </span>
+  );
 }

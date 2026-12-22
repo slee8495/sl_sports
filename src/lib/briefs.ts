@@ -39,6 +39,7 @@ export type Brief = z.infer<typeof BriefSchema>;
 const ITEMS = "briefs/items.json";
 const READ = "briefs/read.json";
 const TOKENS = "push/tokens.json";
+const REPLIES = "briefs/replies.json";
 /** 이보다 오래된 브리핑은 지운다. 지난 경기의 프리뷰를 한 달 넘게 들고 있을 이유가 없다. */
 const KEEP_DAYS = 30;
 
@@ -101,22 +102,54 @@ export async function addBriefs(incoming: Brief[]): Promise<number> {
   return briefs.length;
 }
 
-/** 읽음 표시. ids 가 비면 지금 있는 것 전부. */
+/**
+ * 글 아래 채팅에 Claude 답이 왔는데 아직 안 본 글들(2026-12-21 사용자: "sl sports 아이콘에 숫자도 떠야 하고.
+ * 앱에 들어가면 이 숫자가 왜 떴는지도 알아야"). 맥의 타워가 답을 끝내면 `/api/briefs/chat/notify` 로 여기 더하고,
+ * 그 글을 열면 지운다.
+ */
+export async function readReplyIds(): Promise<Map<string, number> | null> {
+  const body = await readJson<{ counts: Record<string, number> }>(REPLIES, { counts: {} });
+  return body ? new Map(Object.entries(body.counts ?? {})) : null;
+}
+
+/** 그 글에 새 답 하나. 글 줄에 숫자로 쌓인다. */
+export async function addReply(id: string): Promise<void> {
+  const counts = await readReplyIds();
+  if (!counts) throw new Error("could not read replies");
+  counts.set(id, (counts.get(id) ?? 0) + 1);
+  await writeJson(REPLIES, { counts: Object.fromEntries(counts) });
+}
+
+/** 읽음 표시(글 + 그 글의 새 답). ids 가 "all" 이면 지금 있는 것 전부. */
 export async function markRead(ids: string[] | "all"): Promise<void> {
-  const [briefs, read] = await Promise.all([readBriefs(), readReadIds()]);
+  const [briefs, read, replies] = await Promise.all([readBriefs(), readReadIds(), readReplyIds()]);
   if (!briefs || !read) return;
   const add = ids === "all" ? briefs.map((b) => b.id) : ids;
   const known = new Set(briefs.map((b) => b.id));
   const next = new Set([...read, ...add].filter((id) => known.has(id)));
-  if (next.size === read.size && [...next].every((id) => read.has(id))) return;
-  await writeJson(READ, { read: [...next] });
+  if (!(next.size === read.size && [...next].every((id) => read.has(id)))) {
+    await writeJson(READ, { read: [...next] });
+  }
+  if (replies && replies.size) {
+    const left = [...replies].filter(([id]) => known.has(id) && !add.includes(id));
+    if (left.length !== replies.size) await writeJson(REPLIES, { counts: Object.fromEntries(left) });
+  }
 }
 
-/** 안 읽은 수. 못 읽었으면 null — 아이콘 숫자를 0 으로 지우지 않게. */
-export async function unreadCount(): Promise<number | null> {
-  const [briefs, read] = await Promise.all([readBriefs(), readReadIds()]);
+/** briefs = 안 읽은 새 글 수, replies = Claude 새 답 수(글 여러 개에 걸쳐 합), total = 아이콘 숫자. */
+export type Unread = { briefs: number; replies: number; total: number };
+
+/** 안 읽은 것 — 새 글과 새 답. 못 읽었으면 null — 아이콘 숫자를 0 으로 지우지 않게. */
+export async function unread(): Promise<Unread | null> {
+  const [briefs, read, replies] = await Promise.all([readBriefs(), readReadIds(), readReplyIds()]);
   if (!briefs || !read) return null;
-  return briefs.filter((b) => !read.has(b.id)).length;
+  const newBriefs = briefs.filter((b) => !read.has(b.id)).map((b) => b.id);
+  const replyCount = briefs.reduce((n, b) => n + (replies?.get(b.id) ?? 0), 0);
+  return { briefs: newBriefs.length, replies: replyCount, total: newBriefs.length + replyCount };
+}
+
+export async function unreadCount(): Promise<number | null> {
+  return (await unread())?.total ?? null;
 }
 
 /* ────────────────────────────── 푸시 토큰 ────────────────────────────── */
