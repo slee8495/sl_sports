@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { readBriefs, readReadIds } from "@/lib/briefs";
+import { readBriefs, readReadIds, readReplyIds } from "@/lib/briefs";
 import { MarkAllRead } from "./MarkRead";
 import { BriefList } from "@/components/BriefList";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
   한 줄을 누르면 그 경기의 불렛으로 간다.
 */
 export default async function Briefs() {
-  const [briefs, read] = await Promise.all([readBriefs(), readReadIds()]);
+  const [briefs, read, replies] = await Promise.all([readBriefs(), readReadIds(), readReplyIds()]);
 
   return (
     <main className="mx-auto max-w-2xl">
@@ -18,7 +18,7 @@ export default async function Briefs() {
         <Link href="/" className="text-xs tracking-wide text-faint hover:text-dim">
           ← SL Sports
         </Link>
-        {briefs && briefs.some((b) => !read?.has(b.id)) ? <MarkAllRead /> : null}
+        {briefs && briefs.some((b) => !read?.has(b.id) || replies?.has(b.id)) ? <MarkAllRead /> : null}
       </header>
       <h1 className="text-[22px] leading-tight font-semibold">Previews &amp; Recaps</h1>
       <p className="mt-1 text-xs text-faint">Written once a day, before and after each game.</p>
@@ -28,7 +28,7 @@ export default async function Briefs() {
       ) : briefs.length === 0 ? (
         <p className="mt-8 text-sm text-dim">No briefs yet. The first ones arrive after tonight&apos;s run.</p>
       ) : (
-        <BriefList briefs={briefs} read={read} className="mt-5" />
+        <BriefList briefs={briefs} read={read} replies={replies} className="mt-5" />
       )}
     </main>
   );
