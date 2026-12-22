@@ -8,7 +8,25 @@ import { markBriefRead } from "./actions";
  * 글 아래 채팅창. 보내면 맥의 Claude(구독)가 답한다 — 컨트롤 타워를 거쳐 한 번에 하나씩이라
  * 답이 오기까지 수십 초에서 몇 분 걸린다. 기다리는 동안만 몇 초마다 확인한다.
  */
-export function Chat({ id, accent, initial }: { id: string; accent: string; initial: PublicChat | null }) {
+export function Chat({
+  id,
+  accent,
+  initial,
+  about = "this game",
+  markOnOpen = false,
+}: {
+  id: string;
+  accent: string;
+  initial: PublicChat | null;
+  /** 제목·안내에 들어가는 말 — "this game", "the Rams". */
+  about?: string;
+  /** 열면 이 대화의 새 답을 읽음으로(팀 화면). 글 화면은 MarkRead 가 따로 한다. */
+  markOnOpen?: boolean;
+}) {
+  useEffect(() => {
+    if (markOnOpen) markBriefRead(id);
+  }, [markOnOpen, id]);
+
   const [chat, setChat] = useState<PublicChat | null>(initial);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -66,7 +84,7 @@ export function Chat({ id, accent, initial }: { id: string; accent: string; init
 
   return (
     <section className="mt-8 border-t border-edge pt-4">
-      <h2 className="text-xs font-semibold text-faint">Talk about this game</h2>
+      <h2 className="text-xs font-semibold text-faint">Talk about {about}</h2>
 
       {chat?.messages.length ? (
         <ul className="mt-3 space-y-3">
@@ -84,7 +102,7 @@ export function Chat({ id, accent, initial }: { id: string; accent: string; init
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-[13px] text-dim">Ask anything about this game — Claude on the Mac answers.</p>
+        <p className="mt-2 text-[13px] text-dim">Ask anything about {about} — Claude on the Mac answers.</p>
       )}
 
       {chat?.waiting ? (
@@ -111,7 +129,7 @@ export function Chat({ id, accent, initial }: { id: string; accent: string; init
               }
             }}
             rows={1}
-            placeholder="Message about this game…"
+            placeholder={`Message about ${about}…`}
             className="max-h-32 min-h-[42px] flex-1 resize-none rounded-[10px] border border-edge bg-riser px-3 py-2.5 text-[16px] leading-snug outline-none focus:border-dim"
           />
           <button

@@ -6,6 +6,7 @@ import { splitSchedule } from "@/lib/sources/split";
 import { findHighlight, type Highlight } from "@/lib/sources/youtube";
 import { highlightQuery, nameTokens, querySport } from "@/lib/highlight";
 import { TeamView } from "./TeamView";
+import { publicChat, readChat, syncChat, teamChatId } from "@/lib/briefChat";
 
 export const dynamic = "force-dynamic";
 
@@ -59,5 +60,19 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
     }),
   );
 
-  return <TeamView team={team} programs={programs} news={news} live={live} highlights={highlights} />;
+  // 팀 대화(2026-12-22) — 맥의 Claude 와 이 팀 이야기. 기다리던 답이 있으면 가져와 둔다.
+  const chat = await readChat(teamChatId(team.slug))
+    .then((c) => (c ? syncChat(c) : null))
+    .catch(() => null);
+
+  return (
+    <TeamView
+      team={team}
+      programs={programs}
+      news={news}
+      live={live}
+      highlights={highlights}
+      chat={chat ? publicChat(chat) : null}
+    />
+  );
 }

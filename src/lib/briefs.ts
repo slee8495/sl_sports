@@ -1,5 +1,6 @@
 import { del, get, put } from "@vercel/blob";
 import { z } from "zod";
+import { TEAMS } from "./sources/teams";
 
 /**
  * 경기 프리뷰·복기 — 종 모양 아래 쌓이는 불렛포인트.
@@ -127,6 +128,8 @@ export async function markRead(ids: string[] | "all"): Promise<void> {
   const add = ids === "all" ? briefs.map((b) => b.id) : ids;
   const known = new Set(briefs.map((b) => b.id));
   const next = new Set([...read, ...add].filter((id) => known.has(id)));
+  // 팀 대화("team-<slug>")의 새 답도 같은 표에 있다 — 팀이 표에 있는 한 남긴다.
+  for (const t of TEAMS) known.add(`team-${t.slug}`);
   if (!(next.size === read.size && [...next].every((id) => read.has(id)))) {
     await writeJson(READ, { read: [...next] });
   }
@@ -136,16 +139,29 @@ export async function markRead(ids: string[] | "all"): Promise<void> {
   }
 }
 
-/** briefs = 안 읽은 새 글 수, replies = Claude 새 답 수(글 여러 개에 걸쳐 합), total = 아이콘 숫자. */
-export type Unread = { briefs: number; replies: number; total: number };
+/**
+ * 아이콘 숫자가 어디서 왔는지.
+ * briefs = 안 읽은 새 글, replies = 글 아래 대화의 Claude 새 답, teams = 팀 화면 대화의 새 답(팀마다),
+ * total = 아이콘 숫자(셋의 합).
+ */
+export type Unread = {
+  briefs: number;
+  replies: number;
+  teams: { slug: string; name: string; count: number }[];
+  total: number;
+};
 
-/** 안 읽은 것 — 새 글과 새 답. 못 읽었으면 null — 아이콘 숫자를 0 으로 지우지 않게. */
+/** 안 읽은 것. 못 읽었으면 null — 아이콘 숫자를 0 으로 지우지 않게. */
 export async function unread(): Promise<Unread | null> {
   const [briefs, read, replies] = await Promise.all([readBriefs(), readReadIds(), readReplyIds()]);
   if (!briefs || !read) return null;
-  const newBriefs = briefs.filter((b) => !read.has(b.id)).map((b) => b.id);
+  const newBriefs = briefs.filter((b) => !read.has(b.id)).length;
   const replyCount = briefs.reduce((n, b) => n + (replies?.get(b.id) ?? 0), 0);
-  return { briefs: newBriefs.length, replies: replyCount, total: newBriefs.length + replyCount };
+  const teams = TEAMS.map((t) => ({ slug: t.slug, name: t.shortName, count: replies?.get(`team-${t.slug}`) ?? 0 })).filter(
+    (t) => t.count > 0,
+  );
+  const teamCount = teams.reduce((n, t) => n + t.count, 0);
+  return { briefs: newBriefs, replies: replyCount, teams, total: newBriefs + replyCount + teamCount };
 }
 
 export async function unreadCount(): Promise<number | null> {

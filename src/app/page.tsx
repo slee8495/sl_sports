@@ -103,24 +103,43 @@ async function WhyBadge() {
     u.replies ? `${u.replies} new ${u.replies === 1 ? "reply" : "replies"} from Claude` : "",
   ].filter(Boolean);
   return (
-    <Link
-      href="/briefs"
-      className="-mt-2 mb-5 flex items-center gap-2 rounded-[3px] border border-edge bg-riser px-3.5 py-2.5 text-[13.5px] hover:bg-riser-2"
-    >
-      <span className="h-2 w-2 shrink-0 rounded-full bg-loss" />
-      <span className="font-semibold">{parts.join(" · ")}</span>
-      <span className="ml-auto text-faint">→</span>
-    </Link>
+    <div className="-mt-2 mb-5 space-y-2">
+      {parts.length ? (
+        <Link
+          href="/briefs"
+          className="flex items-center gap-2 rounded-[3px] border border-edge bg-riser px-3.5 py-2.5 text-[13.5px] hover:bg-riser-2"
+        >
+          <span className="h-2 w-2 shrink-0 rounded-full bg-loss" />
+          <span className="font-semibold">{parts.join(" · ")}</span>
+          <span className="ml-auto text-faint">→</span>
+        </Link>
+      ) : null}
+      {/* 팀 화면 대화의 새 답 — 팀마다 한 줄, 누르면 그 팀 대화로. */}
+      {u.teams.map((t) => (
+        <Link
+          key={t.slug}
+          href={`/team/${t.slug}#chat`}
+          className="flex items-center gap-2 rounded-[3px] border border-edge bg-riser px-3.5 py-2.5 text-[13.5px] hover:bg-riser-2"
+        >
+          <span className="h-2 w-2 shrink-0 rounded-full bg-loss" />
+          <span className="font-semibold">
+            {t.name} chat · {t.count} new {t.count === 1 ? "reply" : "replies"} from Claude
+          </span>
+          <span className="ml-auto text-faint">→</span>
+        </Link>
+      ))}
+    </div>
   );
 }
 
 /** 칸 제목 옆 — 안 읽은 게 있으면 그 수(아이콘 숫자와 같다), 없으면 "last 30 days". */
 async function SectionCount() {
   const u = await unread();
-  if (!u || u.total === 0) return <span className="text-[11px] text-faint">last 30 days</span>;
+  const n = u ? u.briefs + u.replies : 0;
+  if (!u || n === 0) return <span className="text-[11px] text-faint">last 30 days</span>;
   return (
     <span className="min-w-[20px] rounded-full bg-loss px-1.5 text-center text-[11.5px] leading-[20px] font-semibold text-white">
-      {u.total}
+      {n}
     </span>
   );
 }
