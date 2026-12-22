@@ -5,6 +5,8 @@ import { findTeam } from "@/lib/sources/teams";
 import { gameLabel } from "@/lib/format";
 import { KindTag } from "@/components/KindTag";
 import { MarkRead } from "../MarkRead";
+import { Chat } from "../Chat";
+import { publicChat, readChat, syncChat } from "@/lib/briefChat";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
   const brief = briefs.find((b) => b.id === decodeURIComponent(id));
   if (!brief) notFound();
   const team = findTeam(brief.team);
+  const chat = await readChat(brief.id).then((c) => (c ? syncChat(c) : null)).catch(() => null);
   const primary = team?.colors.primary ?? "#14171c";
   const onPrimary = team?.colors.onPrimary ?? "#ffffff";
 
@@ -87,6 +90,9 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
         </section>
       ) : null}
       <p className="mt-6 text-[11px] text-faint">Written {gameLabel(brief.createdAt)} PT</p>
+
+      {/* 이 글에 대해 맥의 Claude 와 대화(SL Claude 와 같은 길 — 컨트롤 타워 경유, 구독). */}
+      <Chat id={brief.id} accent={primary} initial={chat ? publicChat(chat) : null} />
     </main>
   );
 }
