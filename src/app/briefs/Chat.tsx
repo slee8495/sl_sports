@@ -101,9 +101,7 @@ export function Chat({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="mt-2 text-[13px] text-dim">Ask anything about {about} — Claude on the Mac answers.</p>
-      )}
+      ) : null}
 
       {chat?.waiting ? (
         <p className="mt-3 text-[12.5px] text-faint">
