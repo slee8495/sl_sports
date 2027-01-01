@@ -18,7 +18,8 @@ import { TEAMS } from "./sources/teams";
 export const BriefSchema = z.object({
   /** `${team}-${gameId}-${kind}` — 같은 경기의 같은 종류는 하나뿐이다. */
   id: z.string().min(3).max(200),
-  kind: z.enum(["preview", "recap"]),
+  /** digest = 하루 한 번 리그 요약(team 은 "leagues", gameId 는 태평양 날짜, 본문은 `sections`). */
+  kind: z.enum(["preview", "recap", "digest"]),
   /** teams.ts 의 slug. */
   team: z.string().min(1).max(60),
   gameId: z.string().min(1).max(80),
@@ -32,8 +33,38 @@ export const BriefSchema = z.object({
   headline: z.string().min(1).max(200),
   bullets: z.array(z.string().min(1).max(600)).min(1).max(14),
   sources: z.array(z.object({ title: z.string().max(200), url: z.string().url() })).max(12),
+  /**
+   * 리그 요약에만 — 리그마다 불렛과 그날 스코어. 스코어는 모델이 아니라 ESPN 스코어보드 값이다
+   * (루프가 계획표의 값을 그대로 붙인다).
+   */
+  sections: z
+    .array(
+      z.object({
+        league: z.string().min(1).max(60),
+        name: z.string().min(1).max(60),
+        bullets: z.array(z.string().min(1).max(600)).max(12),
+        scores: z
+          .array(
+            z.object({
+              away: z.string().max(80),
+              home: z.string().max(80),
+              awayScore: z.number().nullable(),
+              homeScore: z.number().nullable(),
+              state: z.enum(["pre", "in", "post"]),
+              detail: z.string().max(80),
+            }),
+          )
+          .max(40)
+          .nullable(),
+      }),
+    )
+    .max(10)
+    .optional(),
   createdAt: z.string(),
 });
+
+/** 리그 요약 글의 gameId/id 앞머리. */
+export const DIGEST_TEAM = "leagues";
 
 export type Brief = z.infer<typeof BriefSchema>;
 

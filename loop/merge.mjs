@@ -26,15 +26,30 @@ for (const b of out.briefs ?? []) {
   if (!j) { console.error(`계획에 없는 id 버림: ${b.id}`); continue }
   const bullets = (b.bullets ?? []).map((x) => clean(x, 600)).filter(Boolean).slice(0, 14)
   if (!bullets.length || !clean(b.headline, 200)) { console.error(`빈 글 버림: ${b.id}`); continue }
+  // 리그 요약: 리그 순서·이름·스코어는 계획표(ESPN)에서, 리그별 불렛만 모델에게서.
+  let sections
+  if (j.kind === 'digest') {
+    const written = new Map((b.sections ?? []).map((s) => [s.league, s]))
+    sections = j.leagues.map((l) => ({
+      league: l.league,
+      name: l.name,
+      bullets: (written.get(l.league)?.bullets ?? []).map((x) => clean(x, 600)).filter(Boolean).slice(0, 12),
+      scores: l.games ? l.games.slice(0, 40).map((g) => ({
+        away: clean(g.away, 80), home: clean(g.home, 80),
+        awayScore: g.awayScore, homeScore: g.homeScore, state: g.state, detail: clean(g.detail, 80),
+      })) : null,
+    }))
+  }
   briefs.push({
     id: j.id,
     kind: j.kind,
     team: j.team,
     gameId: j.gameId,
-    opponent: j.opponent,
-    isHome: j.isHome,
+    opponent: j.opponent ?? '',
+    isHome: j.isHome ?? null,
     startsAt: j.startsAt,
-    score: j.score,
+    score: j.score ?? null,
+    ...(sections ? { sections } : {}),
     headline: clean(b.headline, 200),
     bullets,
     sources: (b.sources ?? [])

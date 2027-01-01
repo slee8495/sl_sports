@@ -71,8 +71,9 @@ log "올림 ${COUNT}/${N}"
 # 5. 푸시 — 제목은 개수, 본문은 한 줄씩. 하나뿐이면 그 글로 바로 연다.
 TITLE="SL Sports — $(printf '%s' "$POSTED" | python3 -c "
 import json, sys
-b = json.load(sys.stdin); p = sum(x['kind'] == 'preview' for x in b); r = len(b) - p
-print(' · '.join(s for s in (f'프리뷰 {p}' if p else '', f'복기 {r}' if r else '') if s))
+b = json.load(sys.stdin); p = sum(x['kind'] == 'preview' for x in b); r = sum(x['kind'] == 'recap' for x in b)
+d = any(x['kind'] == 'digest' for x in b)
+print(' · '.join(s for s in (f'프리뷰 {p}' if p else '', f'복기 {r}' if r else '', '리그 요약' if d else '') if s))
 ")"
 BODY_PATH=$(printf '%s' "$POSTED" | python3 -c "
 import json, sys, urllib.parse
@@ -81,7 +82,10 @@ b = json.load(sys.stdin); print('/briefs/' + urllib.parse.quote(b[0]['id']) if l
 BODY=$(printf '%s' "$POSTED" | python3 -c "
 import json, sys
 b = json.load(sys.stdin)
-print('\n'.join(('📋 ' if x['kind'] == 'preview' else '🏁 ') + x['headline'] for x in b[:6]) + (f'\n외 {len(b) - 6}개' if len(b) > 6 else ''))
+# 리그 요약은 맨 아래 한 줄로(우리 팀 글이 먼저).
+b = [x for x in b if x['kind'] != 'digest'] + [x for x in b if x['kind'] == 'digest']
+icon = {'preview': '📋 ', 'recap': '🏁 ', 'digest': '🗞 '}
+print('\n'.join(icon.get(x['kind'], '') + x['headline'] for x in b[:6]) + (f'\n외 {len(b) - 6}개' if len(b) > 6 else ''))
 ")
 node "$HERE/apns_push.mjs" "$BASE" "$KEY" "$TITLE" "$BODY" "$BODY_PATH" >> "$LOG" 2>&1 || log "푸시 못 보냄(앱 토큰 없음?)"
 # 오래된 차례 폴더는 2주만 둔다.

@@ -9,6 +9,7 @@ import { KindTag } from "@/components/KindTag";
 import { MarkRead } from "../MarkRead";
 import { Chat } from "../Chat";
 import { publicChat, readChat, syncChat } from "@/lib/briefChat";
+import { DigestPage } from "./Digest";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
   }
   const brief = briefs.find((b) => b.id === decodeURIComponent(id));
   if (!brief) notFound();
+  if (brief.kind === "digest") return <DigestPage brief={brief} />;
   const team = findTeam(brief.team);
   /*
     복기에는 하이라이트 링크(2026-12-22 사용자: "recap 에 하이라이트 링크도 달아주면 되"). 팀 화면의 "최근 경기"

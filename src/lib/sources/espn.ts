@@ -1452,3 +1452,70 @@ const cachedPostseason = unstable_cache(fetchPostseason, ["espn-postseason"], { 
 export async function espnPostseason(src: EspnSource): Promise<Fetched<BracketRound[]>> {
   return cachedPostseason(postseasonKey(src), src.teamId);
 }
+
+/* ────────────────────────────── 리그 하루치 (리그 요약) ────────────────────────────── */
+
+/**
+ * 리그 전체의 한 경기 — 하루 한 번 나가는 리그 요약의 "오늘의 스코어" 칸.
+ * 우리 팀 경기가 아니라서 `Game` 모양(우리/상대)이 아니라 원정/홈으로 적는다.
+ */
+export type LeagueGame = {
+  id: string;
+  startsAt: string | null;
+  away: string;
+  home: string;
+  awayScore: number | null;
+  homeScore: number | null;
+  state: "pre" | "in" | "post";
+  /** ESPN 의 짧은 상태 — "Final", "Final/OT", "FT", "12/31 - 7:30 PM EST". */
+  detail: string;
+};
+
+function leagueScore(c: EspnCompetitor | undefined): number | null {
+  const s = c?.score;
+  const v = typeof s === "object" ? (s?.value ?? Number(s?.displayValue)) : Number(s);
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
+
+/** 그날(`YYYYMMDD`) 리그 스코어보드. 못 읽으면 null, 경기가 없는 날은 []. */
+export async function espnLeagueDay(path: string, day: string): Promise<Fetched<LeagueGame[]>> {
+  const json = await read<{ events?: EspnEvent[] }>(`${SITE}/${path}/scoreboard?dates=${day}&limit=300`, TTL.live);
+  if (!json) return null;
+  return (json.events ?? []).flatMap((e) => {
+    const c = e.competitions?.[0];
+    const away = c?.competitors?.find((x) => x.homeAway === "away");
+    const home = c?.competitors?.find((x) => x.homeAway === "home");
+    if (!away || !home) return [];
+    const st = c?.status ?? e.status;
+    const state: LeagueGame["state"] = st?.type?.state === "post" ? "post" : st?.type?.state === "in" ? "in" : "pre";
+    return [
+      {
+        id: e.id ?? c?.id ?? "",
+        startsAt: e.date ?? c?.date ?? null,
+        away: away.team?.displayName ?? "",
+        home: home.team?.displayName ?? "",
+        awayScore: state === "pre" ? null : leagueScore(away),
+        homeScore: state === "pre" ? null : leagueScore(home),
+        state,
+        detail: st?.type?.shortDetail ?? st?.type?.detail ?? "",
+      },
+    ];
+  });
+}
+
+/**
+ * 리그가 지금 시즌 중인가를 가르는 값 — 날짜 없이 연 스코어보드의 가장 이른 경기 시각.
+ * 비시즌이면 ESPN 은 다음 시즌 첫날(MLB 라면 2월 스프링 트레이닝)을 내민다.
+ * 못 읽으면 null, 경기가 하나도 없으면 "".
+ */
+export async function espnLeagueNextGame(path: string): Promise<Fetched<string>> {
+  const json = await read<{ events?: EspnEvent[] }>(`${SITE}/${path}/scoreboard`, TTL.schedule);
+  if (!json) return null;
+  const dates = (json.events ?? []).map((e) => e.date ?? "").filter(Boolean).sort();
+  return dates[0] ?? "";
+}
+
+/** 리그 전체 순위표(우리 팀 표시 없이). */
+export async function espnLeagueTable(path: string, level: number): Promise<Fetched<StandingsGroup[]>> {
+  return leagueStandings(path, level, null);
+}

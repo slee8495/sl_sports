@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Brief } from "@/lib/briefs";
 import { findTeam } from "@/lib/sources/teams";
-import { gameLabel } from "@/lib/format";
+import { dayLabel, gameLabel } from "@/lib/format";
 import { KindTag } from "./KindTag";
 
 /** 프리뷰·복기 목록 — 종 화면과 첫 화면 맨 아래가 같이 쓴다. 안 읽은 것은 점이 붙고 글씨가 진하다. */
@@ -38,6 +38,8 @@ function Row({ brief, unread, reply }: { brief: Brief; unread: boolean; reply: n
           {team ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={team.logo} alt={team.name} className="h-full w-full object-contain" />
+          ) : brief.kind === "digest" ? (
+            <span className="flex h-full w-full items-center justify-center text-[15px]">🗞</span>
           ) : null}
         </span>
         <span className="min-w-0 flex-1">
@@ -49,8 +51,9 @@ function Row({ brief, unread, reply }: { brief: Brief; unread: boolean; reply: n
               </span>
             ) : null}
             <span className="truncate">
-              {team?.shortName ?? brief.team} {brief.isHome === false ? "@" : "vs"} {brief.opponent} ·{" "}
-              {gameLabel(brief.startsAt)}
+              {brief.kind === "digest"
+                ? `${(brief.sections ?? []).map((s) => s.name).join(" · ")} · ${dayLabel(brief.startsAt)}`
+                : `${team?.shortName ?? brief.team} ${brief.isHome === false ? "@" : "vs"} ${brief.opponent} · ${gameLabel(brief.startsAt)}`}
             </span>
           </span>
           <span className={`mt-1 block text-[15px] leading-snug ${unread || reply ? "font-semibold text-ink" : "text-dim"}`}>

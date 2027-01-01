@@ -106,6 +106,25 @@ const RULES = `사용자는 폰으로 읽습니다 — 한국어로 짧게 답�
 
 /** 프리뷰·복기 글 아래 대화. */
 export function briefSubject(chat: Chat, brief: Brief): Subject {
+  if (brief.kind === "digest") {
+    return {
+      header: `[SL Sports 리그 요약 대화 · ${marker(chat)}
+(SL Sports 앱의 하루치 리그 요약 글 아래 채팅창에서 온 메시지입니다. 이 리그들의 경기·순위·선수에 대해 대화합니다.
+${RULES})`,
+      background: `[이 글] ${brief.gameId} 리그 요약
+제목: ${brief.headline}
+${brief.bullets.map((b) => `- ${b}`).join("\n")}
+${(brief.sections ?? [])
+  .map(
+    (s) =>
+      `## ${s.name}\n${s.bullets.map((b) => `- ${b}`).join("\n")}\n스코어: ${(s.scores ?? [])
+        .map((g) => `${g.away} ${g.awayScore ?? "-"} @ ${g.home} ${g.homeScore ?? "-"} (${g.detail})`)
+        .join(" / ")}`,
+  )
+  .join("\n")}
+[여기까지]`,
+    };
+  }
   const kind = brief.kind === "preview" ? "프리뷰" : "복기";
   const score = brief.score ? `\n점수: ${brief.score.ours}-${brief.score.theirs} ${brief.score.result ?? ""}` : "";
   return {

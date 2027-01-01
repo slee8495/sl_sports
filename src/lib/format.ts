@@ -90,6 +90,16 @@ export function relative(value: string | Date | null): string {
   return diff > 0 ? `in ${dd}d` : `${dd}d ago`;
 }
 
+/** 태평양 날짜 "2026-12-31" — 하루 한 번 나가는 리그 요약의 열쇠이자 ESPN `dates=` 의 재료. */
+export function pacificDate(value: string | Date | null = new Date()): string {
+  return fmt(value, { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/^(\d+)\/(\d+)\/(\d+)$/, "$3-$1-$2");
+}
+
+/** "Thursday, December 31" — 리그 요약 제목 줄. */
+export function longDate(value: string | Date | null): string {
+  return fmt(value, { weekday: "long", month: "long", day: "numeric" });
+}
+
 /** 오늘 날짜 한 줄 — "Thursday, September 18". */
 export function todayLabel(): string {
   return fmt(new Date(), { weekday: "long", month: "long", day: "numeric" });
