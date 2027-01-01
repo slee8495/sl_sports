@@ -13,6 +13,7 @@
 
 import { espnLeagueDay, espnLeagueNextGame, espnLeagueTable, type LeagueGame } from "./espn";
 import { TEAMS } from "./teams";
+import { shortDate } from "../format";
 
 export type LeagueDay = {
   /** ESPN 주소의 가운데 — "basketball/nba". 리그 요약 글 안에서 리그를 가리키는 열쇠다. */
@@ -58,12 +59,32 @@ function standingLines(groups: Awaited<ReturnType<typeof espnLeagueTable>>): str
   });
 }
 
+/** 어제 날짜 "2026-12-31" → "2026-12-30". 날짜 글자끼리의 셈이라 시간대와 상관없다. */
+function dayBefore(date: string): string {
+  const t = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) - 864e5;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
+/** "Dec 31" — 어제 경기에 붙이는 날짜. 태평양 정오로 만들어 format.ts 로 그린다. */
+const shortDay = (date: string) => shortDate(`${date}T12:00:00-08:00`);
+
 /**
  * 오늘(태평양 날짜 `YYYY-MM-DD`) 시즌 중인 리그들. 시즌 중인 리그가 없으면 [].
  * 한 리그의 시즌 여부를 못 읽었으면 그 리그는 빼고 `failed` 에 적는다.
+ *
+ * **스코어는 끝난 경기만 싣는다**(2027-01-01 사용자: "22시에 요약 오는걸로 바꾸고 이 이후에 끝나는 경기
+ * 있으면 내일 요약본에 포함"). 오늘 것 중 아직 안 끝난 경기는 빼고, 내일 요약이 어제(=오늘) 스코어보드를 다시
+ * 읽어 **어제 요약에 끝난 경기로 실리지 않은 것**을 날짜를 붙여 앞에 싣는다.
+ *
+ * `carried` 는 어제 요약에 이미 실린 경기들(리그 열쇠 → 경기 id). 어제 요약이 아예 없으면 null — 그러면
+ * 어제 끝난 경기를 전부 싣는다(빠뜨리느니 한 번 더 보는 게 낫다).
  */
-export async function leagueDay(date: string): Promise<{ leagues: LeagueDay[]; failed: string[] }> {
+export async function leagueDay(
+  date: string,
+  carried: Map<string, Set<string>> | null,
+): Promise<{ leagues: LeagueDay[]; failed: string[] }> {
   const day = date.replaceAll("-", "");
+  const prev = dayBefore(date);
   const now = Date.now();
   const failed: string[] = [];
   const out = await Promise.all(
@@ -73,10 +94,18 @@ export async function leagueDay(date: string): Promise<{ leagues: LeagueDay[]; f
         failed.push(l.name);
         return null;
       }
-      const games = await espnLeagueDay(l.key, day);
+      const [today, yesterday] = await Promise.all([
+        espnLeagueDay(l.key, day),
+        espnLeagueDay(l.key, prev.replaceAll("-", "")),
+      ]);
+      const done = carried?.get(l.key) ?? new Set<string>();
+      const late = (yesterday ?? [])
+        .filter((g) => g.state === "post" && !done.has(g.id) && !done.has(`${g.away}@${g.home}`))
+        .map((g) => ({ ...g, detail: `${g.detail} · ${shortDay(prev)}` }));
+      const games = today === null ? null : [...late, ...today.filter((g) => g.state === "post")];
       // 오늘 경기가 있으면 시즌 중. 없으면 다음 경기가 열흘 안인지(NFL 의 주중처럼 빈 날도 시즌이다).
       const soon = next !== "" && new Date(next).getTime() - now < IN_SEASON_DAYS * 864e5;
-      if (!games?.length && !soon) return null;
+      if (!games?.length && !today?.length && !soon) return null;
       const table = await espnLeagueTable(l.key, l.level);
       return { key: l.key, name: l.name, sport: l.sport, games, standings: standingLines(table) };
     }),

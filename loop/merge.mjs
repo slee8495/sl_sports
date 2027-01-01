@@ -35,7 +35,7 @@ for (const b of out.briefs ?? []) {
       name: l.name,
       bullets: (written.get(l.league)?.bullets ?? []).map((x) => clean(x, 600)).filter(Boolean).slice(0, 12),
       scores: l.games ? l.games.slice(0, 40).map((g) => ({
-        away: clean(g.away, 80), home: clean(g.home, 80),
+        id: String(g.id ?? '').slice(0, 40) || undefined, away: clean(g.away, 80), home: clean(g.home, 80),
         awayScore: g.awayScore, homeScore: g.homeScore, state: g.state, detail: clean(g.detail, 80),
       })) : null,
     }))

@@ -10,6 +10,8 @@ import { MarkRead } from "../MarkRead";
 import { Chat } from "../Chat";
 import { publicChat, readChat, syncChat } from "@/lib/briefChat";
 import { DigestPage } from "./Digest";
+import { hasAudio } from "@/lib/briefAudio";
+import { Listen } from "@/components/Listen";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +43,10 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
           team.sport,
         ).catch(() => null)
       : null;
-  const chat = await readChat(brief.id).then((c) => (c ? syncChat(c) : null)).catch(() => null);
+  const [chat, audio] = await Promise.all([
+    readChat(brief.id).then((c) => (c ? syncChat(c) : null)).catch(() => null),
+    hasAudio(brief.id),
+  ]);
   const primary = team?.colors.primary ?? "#14171c";
   const onPrimary = team?.colors.onPrimary ?? "#ffffff";
 
@@ -78,6 +83,8 @@ export default async function BriefPage({ params }: { params: Promise<{ id: stri
           ) : null}
         </div>
       </div>
+
+      {audio ? <Listen ids={[brief.id]} label="Listen" /> : null}
 
       {highlight ? (
         <a

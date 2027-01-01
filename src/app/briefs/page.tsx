@@ -2,6 +2,8 @@ import Link from "next/link";
 import { readBriefs, readReadIds, readReplyIds } from "@/lib/briefs";
 import { MarkAllRead } from "./MarkRead";
 import { BriefList } from "@/components/BriefList";
+import { Listen } from "@/components/Listen";
+import { hasAudio } from "@/lib/briefAudio";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +13,18 @@ export const dynamic = "force-dynamic";
 */
 export default async function Briefs() {
   const [briefs, read, replies] = await Promise.all([readBriefs(), readReadIds(), readReplyIds()]);
+
+  /*
+    전부 듣기 — 안 읽은 글을, 없으면 가장 최근 차례에 올라온 글을 한 파일로 이어서. 우리 팀 글이 먼저,
+    리그 요약이 맨 끝(푸시 순서와 같다). 소리가 아직 없는 글은 뺀다.
+  */
+  const unreadList = (briefs ?? []).filter((b) => !read?.has(b.id));
+  const latest = briefs?.[0]?.createdAt;
+  const pool = (unreadList.length ? unreadList : (briefs ?? []).filter((b) => b.createdAt === latest)).slice(0, 20);
+  const ordered = [...pool.filter((b) => b.kind !== "digest").reverse(), ...pool.filter((b) => b.kind === "digest")];
+  const voiced = (await Promise.all(ordered.map(async (b) => ((await hasAudio(b.id)) ? b.id : null)))).filter(
+    (x): x is string => !!x,
+  );
 
   return (
     <main className="mx-auto max-w-2xl">
@@ -22,6 +36,11 @@ export default async function Briefs() {
       </header>
       <h1 className="text-[22px] leading-tight font-semibold">Previews &amp; Recaps</h1>
       <p className="mt-1 text-xs text-faint">Written once a day, before and after each game.</p>
+      <Listen
+        ids={voiced}
+        label="Listen to all"
+        sub={`${voiced.length} ${unreadList.length ? "unread" : "latest"}`}
+      />
 
       {briefs === null ? (
         <p className="mt-8 text-sm text-dim">Couldn&apos;t load briefs right now. Pull to refresh.</p>
