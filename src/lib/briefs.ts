@@ -46,6 +46,8 @@ export const BriefSchema = z.object({
         scores: z
           .array(
             z.object({
+              /** ESPN 경기 id — 다음 날 요약이 "어제 이미 실은 경기" 를 가를 때 쓴다. 12-31 요약에는 없다. */
+              id: z.string().max(40).optional(),
               away: z.string().max(80),
               home: z.string().max(80),
               awayScore: z.number().nullable(),

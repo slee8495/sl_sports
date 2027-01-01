@@ -8,10 +8,11 @@ import { DIGEST_TEAM, isLoop, readBriefs } from "@/lib/briefs";
 /*
   맥 루프가 하루 한 번 묻는다: "오늘 무엇을 적으면 되나."
 
-  - **프리뷰**: 지금부터 30시간 안에 시작하는 경기(밤 22:45 에 돌면 내일 밤 경기와 그다음 날
+  - **프리뷰**: 지금부터 30시간 안에 시작하는 경기(밤 22:00 에 돌면 내일 밤 경기와 그다음 날
     새벽 KBO·아침 EPL 까지 걸린다). 하루 한 번이라 30시간이면 빠지는 경기가 없다.
   - **복기**: 지난 48시간 안에 시작해서 끝난 경기.
-  - **리그 요약**(2026-12-31): 오늘(태평양 날짜) 시즌 중인 리그마다 그날 스코어와 순위표. 하루 하나.
+  - **리그 요약**(2026-12-31): 오늘(태평양 날짜) 시즌 중인 리그마다 끝난 경기 스코어와 순위표. 하루 하나.
+    22시 차례 뒤에 끝난 어제 경기는 다음 날 요약에 날짜를 붙여 실린다(2027-01-01).
   - 이미 적은 것은 뺀다. 그래서 빈 날에는 빈 목록이 오고, 루프는 모델을 안 부르고 끝난다.
 
   값(상대·시각·점수·전적·부상자·순위)은 전부 출처에서 온 것이다. 모델은 이걸 받아서 불렛만 쓴다.
@@ -35,7 +36,18 @@ export async function GET(req: Request) {
 
   const today = pacificDate(new Date(now));
   const digestId = `${DIGEST_TEAM}-${today}-digest`;
-  const digest = have.has(digestId) ? null : leagueDay(today);
+  // 어제 요약에 끝난 경기로 실린 것 — 22시 이후에 끝난 어제 경기만 오늘 요약에 싣기 위해.
+  const yesterday = pacificDate(new Date(now - 864e5));
+  const prevDigest = existing.find((b) => b.id === `${DIGEST_TEAM}-${yesterday}-digest`);
+  const carried = prevDigest
+    ? new Map(
+        (prevDigest.sections ?? []).map((s) => [
+          s.league,
+          new Set((s.scores ?? []).filter((g) => g.state === "post").flatMap((g) => [g.id ?? "", `${g.away}@${g.home}`])),
+        ]),
+      )
+    : null;
+  const digest = have.has(digestId) ? null : leagueDay(today, carried);
 
   await Promise.all(
     TEAMS.map(async (team) => {

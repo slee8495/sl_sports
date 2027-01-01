@@ -98,7 +98,7 @@
 프리뷰와 복기를 각각." 예전 구조와 다른 점:
 
 - **API 비용이 아니라 맥의 Claude 구독**(`claude -p`)이다. 맥의 launchd `com.slstudio.sports-briefs` 가
-  매일 22:45 PT 에 `loop/briefs.sh` 를 돌린다(설치는 `loop/install.sh`, 사본은 `~/.slstudio/sports-briefs/`).
+  매일 22:00 PT 에 `loop/briefs.sh` 를 돌린다(설치는 `loop/install.sh`, 사본은 `~/.slstudio/sports-briefs/`).
   Vercel 크론이 아니다 — 컨트롤 타워 게이트(`sports-briefs`)를 거친다.
 - **경기를 고르는 건 모델이 아니다.** 루프가 앱에 묻는다(`/api/briefs/plan`) — 30시간 안의 경기는 프리뷰,
   48시간 안에 끝난 경기는 복기, 이미 쓴 건 뺀다. 없는 날은 모델을 안 부른다.
@@ -106,6 +106,11 @@
 - 화면의 다른 칸(일정·순위표·로스터…)은 지금도 모델을 안 탄다.
 - 글은 **Vercel Blob**(비공개 스토어 `sl-sports-briefs`)의 JSON 파일에 산다 — `briefs/items.json`(30일),
   `briefs/read.json`(읽음), `push/tokens.json`(폰 APNs 토큰). DB 가 아니다.
+- **리그 요약**(2026-12-31): 하루 한 편, 시즌 중인 리그마다 불렛 + 끝난 경기 스코어(ESPN). 22시 뒤에 끝난
+  경기는 다음 날 요약에 날짜를 붙여 실린다.
+- **소리**(2027-01-01): 올린 직후 앱 서버가 글마다 mp3 를 한 번 만든다(`/api/briefs/speak`, AI Gateway
+  `spacexai/grok-tts` 의 "iris" — 브라우니·Storyflow·Wordflow 와 같은 목소리). Blob `audio/<id>.mp3`.
+  글 화면에 Listen, 종 화면에 "Listen to all"(안 읽은 글을 한 파일로). 이건 API 비용이다(글 하나에 몇 센트).
 - 다 올리면 폰 푸시(맥에서 APNs 직접, SL 팀 공용 키) — 아이콘 숫자는 안 읽은 수.
 - 첫 화면 맨 아래와 종 화면에 최근 **30일치만** 보인다. 더 지난 글과 그 대화는 다음에 쓸 때 지운다.
 - 글 아래 **채팅창**은 SL Claude 와 같은 길이다 — `/api/briefs/chat` → 컨트롤 타워 `/api/remote`(order_add·order_send,

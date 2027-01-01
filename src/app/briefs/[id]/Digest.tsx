@@ -5,6 +5,8 @@ import { KindTag } from "@/components/KindTag";
 import { MarkRead } from "../MarkRead";
 import { Chat } from "../Chat";
 import { publicChat, readChat, syncChat } from "@/lib/briefChat";
+import { hasAudio } from "@/lib/briefAudio";
+import { Listen } from "@/components/Listen";
 
 /*
   하루 한 번 리그 요약(2026-12-31 사용자: "리그별로 불렛포인트로 전체정리 및 오늘의 스코어").
@@ -13,7 +15,10 @@ import { publicChat, readChat, syncChat } from "@/lib/briefChat";
 type Section = NonNullable<Brief["sections"]>[number];
 
 export async function DigestPage({ brief }: { brief: Brief }) {
-  const chat = await readChat(brief.id).then((c) => (c ? syncChat(c) : null)).catch(() => null);
+  const [chat, audio] = await Promise.all([
+    readChat(brief.id).then((c) => (c ? syncChat(c) : null)).catch(() => null),
+    hasAudio(brief.id),
+  ]);
   return (
     <main className="mx-auto max-w-2xl">
       <MarkRead id={brief.id} />
@@ -28,6 +33,7 @@ export async function DigestPage({ brief }: { brief: Brief }) {
         <span className="text-[12px] text-faint">{longDate(brief.startsAt)}</span>
       </div>
       <h1 className="mt-2 text-[19px] leading-snug font-semibold">{brief.headline}</h1>
+      {audio ? <Listen ids={[brief.id]} label="Listen" /> : null}
       <Bullets items={brief.bullets} />
 
       {(brief.sections ?? []).map((s) => (

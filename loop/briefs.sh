@@ -1,6 +1,6 @@
 #!/bin/bash
 # SL Sports 프리뷰·복기 루프 (2026-12-21 사용자: "클로드 구독파워만 써서 … 하루에 한번 루프를 도는거지").
-# launchd com.slstudio.sports-briefs 가 매일 22:45 PT 에 부른다. 설치된 사본은 ~/.slstudio/sports-briefs/ 에 산다
+# launchd com.slstudio.sports-briefs 가 매일 22:00 PT 에 부른다(2027-01-01 까지는 22:45). 설치된 사본은 ~/.slstudio/sports-briefs/ 에 산다
 # (레포의 loop/ 가 원본 — 고치면 loop/install.sh 로 다시 깐다).
 #
 # 한 차례:
@@ -8,7 +8,8 @@
 #   2. 없으면 모델 없이 끝.
 #   3. 컨트롤 타워 게이트 → claude -p (Sonnet, prompt.md) 가 웹 검색으로 불렛을 out.json 에 쓴다.
 #   4. merge.mjs 가 점수·상대·시각을 출처 값으로 붙여 앱에 올린다(POST /api/briefs).
-#   5. 폰 푸시(apns_push.mjs) — 아이콘 숫자 = 안 읽은 수.
+#   5. 소리(/api/briefs/speak) — 앱 서버가 브라우니 목소리(Grok iris)로 mp3 를 만들어 둔다(2027-01-01).
+#   6. 폰 푸시(apns_push.mjs) — 아이콘 숫자 = 안 읽은 수.
 #
 #   briefs.sh           정상 차례
 #   briefs.sh --dry     계획만 보고 끝(모델·올리기·푸시 없음)
@@ -68,7 +69,17 @@ COUNT=$(printf '%s' "$POSTED" | python3 -c "import json,sys;print(len(json.load(
 log "올림 ${COUNT}/${N}"
 [ "$COUNT" = 0 ] && exit 0
 
-# 5. 푸시 — 제목은 개수, 본문은 한 줄씩. 하나뿐이면 그 글로 바로 연다.
+# 소리 — 푸시보다 먼저 만들어 둬야 알림을 눌렀을 때 바로 들린다. 실패해도 글과 푸시는 나간다.
+IDS=$(printf '%s' "$POSTED" | python3 -c "import json,sys;print(json.dumps({'ids':[x['id'] for x in json.load(sys.stdin)]}))")
+SPOKE=$(curl -s --max-time 300 -X POST -H "x-loop-key: $KEY" -H 'content-type: application/json' -d "$IDS" "$BASE/api/briefs/speak")
+log "소리: $(printf '%s' "$SPOKE" | python3 -c "
+import json,sys
+try:
+  r=json.load(sys.stdin)['results']; print(f\"{sum(x['ok'] for x in r)}/{len(r)}\", ' '.join(x['id']+': '+x.get('error','') for x in r if not x['ok'])[:300])
+except Exception as e: print('응답 이상', str(e)[:100])
+")"
+
+# 6. 푸시 — 제목은 개수, 본문은 한 줄씩. 하나뿐이면 그 글로 바로 연다.
 TITLE="SL Sports — $(printf '%s' "$POSTED" | python3 -c "
 import json, sys
 b = json.load(sys.stdin); p = sum(x['kind'] == 'preview' for x in b); r = sum(x['kind'] == 'recap' for x in b)
